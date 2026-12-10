@@ -98,7 +98,13 @@ internal sealed class FogOfWarState
     {
         _visible.Clear();
         _projected.Clear();
-        Array.Clear(_inProjected);
+        // Single-arg Array.Clear(array) is a .NET 6+ overload; this line must
+        // also compile against netstandard2.1, because the Unity wrapper
+        // (RTSEngine.UnityBridge in RTSEngineUnity3d) compiles these sources
+        // from source for Unity, whose runtime profile is netstandard2.1.
+        // Semantically identical: the 1-arg overload is defined as
+        // Clear(array, 0, array.Length) — zero behavior change.
+        Array.Clear(_inProjected, 0, _inProjected.Length);
 
         for (int i = 0; i < _tiles.Length; i++)
         {

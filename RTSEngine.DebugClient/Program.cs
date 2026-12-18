@@ -77,10 +77,7 @@ class Program
             runner.ApplyStartingConditions();
             DebugSession.Log.Info("Create Simulation Runners");
 
-            SimulationHost.Run(
-                context.World,
-                runner,
-                context);
+            SimulationHost.Run(runner, context);
         }
         catch (Exception ex)
         {

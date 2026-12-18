@@ -37,7 +37,13 @@ public static class CommandSystem
         }
     }
 
-    private static bool ValidateCommand(
+    /// <summary>
+    /// The single source of truth for command rules - used both at
+    /// dequeue time (this system) and synchronously by
+    /// <see cref="CommandIssuer"/> before enqueueing, so a consumer
+    /// pre-check and the tick-time check can never diverge.
+    /// </summary>
+    public static bool ValidateCommand(
         ICommand command,
         RuntimeContext context,
         out CommandRejectReason reason)

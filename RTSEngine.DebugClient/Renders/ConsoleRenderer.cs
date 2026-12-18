@@ -129,8 +129,7 @@ public static class ConsoleRenderer
     private static bool IsRemembered(GameWorld world, int? playerId, Building building)
         => playerId is int viewer
             && world.GetPlayerById(viewer)
-                ?.RememberedEnemyBuildingIds
-                .Contains(building.Id) == true;
+                ?.IsEnemyBuildingRemembered(building.Id) == true;
 
     private static void RenderTerrain(
         TileType type,

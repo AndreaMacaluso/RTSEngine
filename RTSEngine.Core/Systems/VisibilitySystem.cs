@@ -73,7 +73,7 @@ public static class VisibilitySystem
                 continue;
 
             foreach (var player in world.Players)
-                player.RememberedEnemyBuildingIds.Remove(building.Id);
+                player.ForgetEnemyBuilding(building.Id);
         }
     }
 
@@ -90,7 +90,7 @@ public static class VisibilitySystem
                 continue;
 
             if (state.Get(building.Position) == TileVisibility.Visible)
-                player.RememberedEnemyBuildingIds.Add(building.Id);
+                player.RememberEnemyBuilding(building.Id);
         }
     }
 }

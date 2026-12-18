@@ -23,16 +23,37 @@ public sealed class Player
     public IReadOnlyList<int> UnitIds => _unitIds;
     public IReadOnlyList<int> BuildingIds => _buildingIds;
 
+    private readonly HashSet<int> _rememberedEnemyBuildingIds = [];
+
     /// <summary>
     /// Enemy buildings seen at least once: they stay known after the tile
     /// falls back behind the fog.
     ///
-    /// Only Contains/Add/Remove in the simulation; the save iterates it sorted
-    /// by id, so the set order never enters the computation and two clients
-    /// cannot diverge in lockstep. VisibilitySystem clears it on death -
-    /// no other writer exists.
+    /// Read-only view; mutation goes through the internal mutators below so only
+    /// the simulation can change it. The save iterates it sorted by id, so the set
+    /// order never enters the computation and two clients cannot diverge on it.
+    ///
+    /// Type note: IReadOnlyCollection, NOT IReadOnlySet - IReadOnlySet does
+    /// not exist on netstandard2.1, which is what the Unity bridge compiles
+    /// Core against (a binding API constraint for Core).
     /// </summary>
-    public HashSet<int> RememberedEnemyBuildingIds { get; } = [];
+    public IReadOnlyCollection<int> RememberedEnemyBuildingIds
+        => _rememberedEnemyBuildingIds;
+
+    /// <summary>
+    /// Point query for fog checks ("was this building ever seen?") - the
+    /// read-side counterpart of the internal mutators. Public because renderers
+    /// outside Core (DebugClient) need it and are not covered by
+    /// InternalsVisibleTo.
+    /// </summary>
+    public bool IsEnemyBuildingRemembered(int id)
+        => _rememberedEnemyBuildingIds.Contains(id);
+
+    internal void RememberEnemyBuilding(int id)
+        => _rememberedEnemyBuildingIds.Add(id);
+
+    internal void ForgetEnemyBuilding(int id)
+        => _rememberedEnemyBuildingIds.Remove(id);
 
     public Player(
         int id,

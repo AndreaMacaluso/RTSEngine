@@ -51,7 +51,6 @@ public static class FogQueries
     public static IEnumerable<Building> GetKnownEnemyBuildings(GameWorld world, VisionScope scope)
     {
         var viewer = world.GetPlayerById(scope.ViewerId);
-        var remembered = viewer?.RememberedEnemyBuildingIds;
 
         foreach (var building in world.Entities.Buildings)
         {
@@ -59,7 +58,7 @@ public static class FogQueries
                 continue;
 
             if (IsVisible(world, scope, building.Position)
-                || (remembered?.Contains(building.Id) ?? false))
+                || (viewer?.IsEnemyBuildingRemembered(building.Id) ?? false))
             {
                 yield return building;
             }

@@ -1,4 +1,5 @@
 using RTSEngine.Core.Commands;
+using RTSEngine.Core.Entities.Buildings;
 using RTSEngine.Core.Entities.Definitions;
 using RTSEngine.Core.Entities.Runtime;
 using RTSEngine.Core.Map.Runtime;
@@ -372,6 +373,89 @@ public class TriggerSystemTests
 
         effect.Execute(_context);
 
+        Assert.Equal(WorldState.Finished, _world.State);
+    }
+
+    // --- EndGameEffect finalizes IsWinner before Finish() ---
+
+    private Building AddCompletedBuilding(Player owner, GridPosition at)
+    {
+        var building = BuildingFactory.Create(
+            TestDefinitionFactory.CreateTownCenter(), owner.Id, at);
+        building.IsCompleted = true;
+        _world.Entities.Add(building, owner);
+        return building;
+    }
+
+    [Fact]
+    [Trait("Category", "Triggers")]
+    public void EndGame_Conquest_SetsWinnerOnLastPlayerWithBuildings()
+    {
+        var player1 = _world.GetPlayerById(1)!;
+        var player2 = _world.GetPlayerById(2)!;
+
+        AddCompletedBuilding(player1, new GridPosition(3, 3));
+        // player2 keeps no buildings.
+
+        new EndGameEffect().Execute(_context);
+
+        Assert.True(player1.IsWinner);
+        Assert.False(player2.IsWinner);
+        Assert.Equal(WorldState.Finished, _world.State);
+    }
+
+    [Fact]
+    [Trait("Category", "Triggers")]
+    public void EndGame_ManySurvivors_LastWithBuildingsWins()
+    {
+        var player1 = _world.GetPlayerById(1)!;
+        var player2 = _world.GetPlayerById(2)!;
+
+        AddCompletedBuilding(player1, new GridPosition(3, 3));
+        AddCompletedBuilding(player2, new GridPosition(20, 20));
+
+        new EndGameEffect().Execute(_context);
+
+        // With >1 survivor the last in iteration order wins.
+        Assert.False(player1.IsWinner);
+        Assert.True(player2.IsWinner);
+        Assert.Equal(WorldState.Finished, _world.State);
+    }
+
+    [Fact]
+    [Trait("Category", "Triggers")]
+    public void EndGame_KeepsAssignVictoryWinner()
+    {
+        var player1 = _world.GetPlayerById(1)!;
+        var player2 = _world.GetPlayerById(2)!;
+
+        AddCompletedBuilding(player1, new GridPosition(3, 3));
+        AddCompletedBuilding(player2, new GridPosition(20, 20));
+
+        // AssignVictoryEffect already decided (score mode: the trigger order
+        // fires AssignVictory(100) before EndGame(99)) - never override.
+        player1.IsWinner = true;
+
+        new EndGameEffect().Execute(_context);
+
+        Assert.True(player1.IsWinner);
+        Assert.False(player2.IsWinner);
+        Assert.Equal(WorldState.Finished, _world.State);
+    }
+
+    [Fact]
+    [Trait("Category", "Triggers")]
+    public void EndGame_NoSurvivor_NoWinner()
+    {
+        var player1 = _world.GetPlayerById(1)!;
+        var player2 = _world.GetPlayerById(2)!;
+
+        // Zero survivors -> no winner (draw semantics: consumers
+        // show DEFEAT; no WorldState.Draw for v1).
+        new EndGameEffect().Execute(_context);
+
+        Assert.False(player1.IsWinner);
+        Assert.False(player2.IsWinner);
         Assert.Equal(WorldState.Finished, _world.State);
     }
 

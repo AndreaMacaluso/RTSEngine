@@ -7,7 +7,7 @@ using RTSEngine.Core.State;
 
 namespace RTSEngine.Core.Triggers;
 
-public sealed class CreateObjectEffect : ITriggerEffect
+internal sealed class CreateObjectEffect : ITriggerEffect
 {
     private readonly int _playerId;
     private readonly string _objectTypeId;

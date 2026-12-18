@@ -7,7 +7,7 @@ using RTSEngine.Core.Map.Rules;
 
 namespace RTSEngine.Core.Entities.Rules;
 
-public static class BuildingPlacementRules
+internal static class BuildingPlacementRules
 {
     public static bool CanPlace(
         GameWorld world,

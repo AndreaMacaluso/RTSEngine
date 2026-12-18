@@ -4,7 +4,7 @@ using RTSEngine.Core.Map.Runtime;
 
 namespace RTSEngine.Core.AI.Actions;
 
-public static class CombatAIActions
+internal static class CombatAIActions
 {
     public static void AttackTarget(
         ICommandQueue commandQueue,

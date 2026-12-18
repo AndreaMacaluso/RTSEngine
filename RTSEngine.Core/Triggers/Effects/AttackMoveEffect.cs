@@ -6,7 +6,7 @@ using RTSEngine.Core.Map.Runtime;
 
 namespace RTSEngine.Core.Triggers;
 
-public sealed class AttackMoveEffect : ITriggerEffect
+internal sealed class AttackMoveEffect : ITriggerEffect
 {
     private readonly int _playerId;
     private readonly int _targetX;

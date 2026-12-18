@@ -7,7 +7,7 @@ using RTSEngine.Core.Diagnostics;
 
 namespace RTSEngine.Core.AI.Actions;
 
-public static class ProductionAIActions
+internal static class ProductionAIActions
 {
     public static bool TrainVillager(
         RuntimeContext context,

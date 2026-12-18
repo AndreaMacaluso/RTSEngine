@@ -4,7 +4,7 @@ using RTSEngine.Core.Diagnostics;
 
 namespace RTSEngine.Core.Triggers;
 
-public static class MissionLoader
+internal static class MissionLoader
 {
     public static MissionDefinition Load(string path)
     {

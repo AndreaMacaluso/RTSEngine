@@ -4,7 +4,7 @@ using RTSEngine.Core.Entities.Runtime;
 
 namespace RTSEngine.Core.AI;
 
-public static class BasicAI
+internal static class BasicAI
 {   
     // This AI implementation is only for simulation purposes. It's throwaway code when Lua implementation comes in.
     public static void Update(RuntimeContext context, Player player)

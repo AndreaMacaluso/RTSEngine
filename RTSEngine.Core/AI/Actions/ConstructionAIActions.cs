@@ -13,7 +13,7 @@ using RTSEngine.Core.State;
 
 namespace RTSEngine.Core.AI.Actions;
 
-public static class ConstructionAIActions
+internal static class ConstructionAIActions
 {
     public static bool RequestConstruction(
         RuntimeContext context,

@@ -3,7 +3,7 @@ using RTSEngine.Core.Players;
 
 namespace RTSEngine.Core.AI;
 
-public abstract class AIBrain
+internal abstract class AIBrain
 {
     public void Execute(RuntimeContext context, Player player)
     {

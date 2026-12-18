@@ -1,6 +1,6 @@
 namespace RTSEngine.Core.Triggers;
 
-public sealed class Trigger : ITrigger
+internal sealed class Trigger : ITrigger
 {
     public string Id { get; set; } = string.Empty;
     public bool Enabled { get; set; } = true;

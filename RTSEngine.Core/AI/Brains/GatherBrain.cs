@@ -11,7 +11,7 @@ using RTSEngine.Core.Systems;
 
 namespace RTSEngine.Core.AI.Brains;
 
-public class GatherBrain : AIBrain
+internal class GatherBrain : AIBrain
 {
     private static readonly ResourceType[] PriorityOrder =
     [

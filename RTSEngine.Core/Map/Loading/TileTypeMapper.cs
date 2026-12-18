@@ -1,5 +1,5 @@
 namespace RTSEngine.Core.Map.Loading;
-public static class TileTypeMapper
+internal static class TileTypeMapper
 {
     public static Runtime.TileType FromSymbol(char symbol)
     {

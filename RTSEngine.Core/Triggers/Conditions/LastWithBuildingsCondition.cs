@@ -2,7 +2,7 @@ using RTSEngine.Core.Entities.Runtime;
 
 namespace RTSEngine.Core.Triggers;
 
-public sealed class LastWithBuildingsCondition : ITriggerCondition
+internal sealed class LastWithBuildingsCondition : ITriggerCondition
 {
     public bool Evaluate(RuntimeContext context)
     {

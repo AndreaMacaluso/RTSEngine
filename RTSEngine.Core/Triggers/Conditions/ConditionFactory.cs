@@ -1,6 +1,6 @@
 namespace RTSEngine.Core.Triggers;
 
-public static class ConditionFactory
+internal static class ConditionFactory
 {
     public static ITriggerCondition Create(ConditionDefinition definition)
     {

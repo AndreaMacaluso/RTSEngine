@@ -4,7 +4,7 @@ using RTSEngine.Core.Entities.Units;
 
 namespace RTSEngine.Core.AI.Actions;
 
-public static class GatherAIActions
+internal static class GatherAIActions
 {
     public static void AssignGatherTask(
         ICommandQueue commandQueue,

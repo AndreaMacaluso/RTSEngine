@@ -1,6 +1,6 @@
 namespace RTSEngine.Core.Commands;
 
-public class CommandQueue : ICommandQueue
+internal class CommandQueue : ICommandQueue
 {
     private readonly Queue<ICommand> _queue = new();
 

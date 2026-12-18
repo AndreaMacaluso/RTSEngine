@@ -3,7 +3,7 @@ using RTSEngine.Core.Map.Runtime;
 
 namespace RTSEngine.Core.Map.Generation;
 
-public static class SymmetricMapGenerator
+internal static class SymmetricMapGenerator
 {
     private const int MaxPlacementAttempts = 200;
 

@@ -3,7 +3,7 @@ using RTSEngine.Core.Entities.Runtime;
 
 namespace RTSEngine.Core.Triggers;
 
-public sealed class OwnObjectsCondition : ITriggerCondition
+internal sealed class OwnObjectsCondition : ITriggerCondition
 {
     private readonly int _playerId;
     private readonly string _objectTypeId;

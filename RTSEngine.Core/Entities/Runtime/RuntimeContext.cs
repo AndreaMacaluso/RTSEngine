@@ -18,5 +18,8 @@ public sealed class RuntimeContext
     public required GameSettings Settings { get; init; }
     public EngineSettings Engine { get; init; } = new();
     public required EventBus Events { get; init; }
-    public TriggerHandler TriggerHandler { get; init; } = new();
+    // Internal - only composition roots
+    // (MatchBuilder, test helpers, Unity bridge) wire it; consumers read
+    // commands via the public ICommandQueue.
+    internal TriggerHandler TriggerHandler { get; init; } = new();
 }

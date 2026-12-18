@@ -2,7 +2,7 @@ using RTSEngine.Core.Entities.Runtime;
 
 namespace RTSEngine.Core.Triggers;
 
-public sealed class AssignVictoryEffect : ITriggerEffect
+internal sealed class AssignVictoryEffect : ITriggerEffect
 {
     private readonly List<int> _playerIds;
 

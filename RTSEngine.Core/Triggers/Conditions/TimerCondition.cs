@@ -3,7 +3,7 @@ using RTSEngine.Core.Entities.Runtime;
 
 namespace RTSEngine.Core.Triggers;
 
-public sealed class TimerCondition : ITriggerCondition
+internal sealed class TimerCondition : ITriggerCondition
 {
     private readonly int _interval;
     private readonly int _startTick;

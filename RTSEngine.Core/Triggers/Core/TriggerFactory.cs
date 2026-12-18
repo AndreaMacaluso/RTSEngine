@@ -1,6 +1,6 @@
 namespace RTSEngine.Core.Triggers;
 
-public static class TriggerFactory
+internal static class TriggerFactory
 {
     public static ITrigger Create(TriggerDefinition definition)
     {

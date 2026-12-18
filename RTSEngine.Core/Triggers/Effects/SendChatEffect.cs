@@ -3,7 +3,7 @@ using RTSEngine.Core.Entities.Runtime;
 
 namespace RTSEngine.Core.Triggers;
 
-public sealed class SendChatEffect : ITriggerEffect
+internal sealed class SendChatEffect : ITriggerEffect
 {
     private readonly int _playerId;
     private readonly string _message;

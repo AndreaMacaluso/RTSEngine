@@ -1,6 +1,6 @@
 namespace RTSEngine.Core.Triggers;
 
-public static class EffectFactory
+internal static class EffectFactory
 {
     public static ITriggerEffect Create(EffectDefinition definition)
     {

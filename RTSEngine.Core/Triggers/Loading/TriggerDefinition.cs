@@ -1,6 +1,6 @@
 namespace RTSEngine.Core.Triggers;
 
-public sealed class TriggerDefinition
+internal sealed class TriggerDefinition
 {
     public string TriggerName { get; set; } = string.Empty;
     public int Enabled { get; set; } = 1;

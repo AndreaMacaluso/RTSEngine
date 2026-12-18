@@ -1,6 +1,6 @@
 namespace RTSEngine.Core.Helpers;
 
-public sealed class SequentialIdGenerator
+internal sealed class SequentialIdGenerator
 {
     private int _next;
 

@@ -9,7 +9,7 @@ using RTSEngine.Core.State;
 
 namespace RTSEngine.Core.AI.Brains;
 
-public class CombatBrain : AIBrain
+internal class CombatBrain : AIBrain
 {
     private readonly List<(Unit Unit, int EnemyId)> _pendingAttacks = [];
     private readonly List<(Unit Unit, GridPosition Target)> _pendingMoves = [];

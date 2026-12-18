@@ -2,7 +2,7 @@ using RTSEngine.Core.Helpers;
 
 namespace RTSEngine.Core.AI;
 
-public static class BrainActions
+internal static class BrainActions
 {
     public const string None = "none";
     public const string TrainVillager = "train_villager";

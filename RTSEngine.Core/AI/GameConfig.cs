@@ -1,6 +1,6 @@
 namespace RTSEngine.Core.AI;
 
-public static class GameConfig
+internal static class GameConfig
 {
     //Configuration for targets basic ai
     public const int TargetPopulation = 15;

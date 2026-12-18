@@ -11,7 +11,7 @@ public sealed class Player
     public bool IsWinner { get; internal set; }
     public EconomyState Economy { get; }
     public PopulationState Population { get; }
-    public PlayerAIState AI { get; }
+    internal PlayerAIState AI { get; }
 
     private readonly List<int> _unitIds = [];
     private readonly List<int> _buildingIds = [];

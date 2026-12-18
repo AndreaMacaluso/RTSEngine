@@ -4,7 +4,7 @@ using RTSEngine.Core.Map.Runtime;
 
 namespace RTSEngine.Core.Triggers;
 
-public sealed class TaskMovementObjectEffect : ITriggerEffect
+internal sealed class TaskMovementObjectEffect : ITriggerEffect
 {
     private readonly int _playerId;
     private readonly int _targetX;

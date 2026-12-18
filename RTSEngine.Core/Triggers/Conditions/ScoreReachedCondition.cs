@@ -2,7 +2,7 @@ using RTSEngine.Core.Entities.Runtime;
 
 namespace RTSEngine.Core.Triggers;
 
-public sealed class ScoreReachedCondition : ITriggerCondition
+internal sealed class ScoreReachedCondition : ITriggerCondition
 {
     private readonly int _playerId;
     private readonly int _scoreTarget;

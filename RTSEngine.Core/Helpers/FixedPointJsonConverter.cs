@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace RTSEngine.Core.Helpers;
 
-public sealed class FixedPointJsonConverter : JsonConverter<FixedPoint>
+internal sealed class FixedPointJsonConverter : JsonConverter<FixedPoint>
 {
     public override FixedPoint Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {

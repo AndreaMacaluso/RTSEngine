@@ -9,7 +9,7 @@ using RTSEngine.Core.State;
 
 namespace RTSEngine.Core.AI.Brains;
 
-public class ProductionBrain : AIBrain
+internal class ProductionBrain : AIBrain
 {
     protected override string Think(RuntimeContext context, Player player)
     {

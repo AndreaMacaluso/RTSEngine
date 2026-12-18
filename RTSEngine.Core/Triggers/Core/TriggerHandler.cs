@@ -3,7 +3,10 @@ using RTSEngine.Core.Entities.Runtime;
 
 namespace RTSEngine.Core.Triggers;
 
-public sealed class TriggerHandler
+// Internal - the only former consumer was
+// DebugClient's deleted LoadTriggers; registration happens inside
+// MatchBuilder (RuntimeContext.TriggerHandler is internal too).
+internal sealed class TriggerHandler
 {
     private readonly Dictionary<string, ITrigger> _triggers = new();
     private readonly List<ITrigger> _sortedTriggers = new();

@@ -6,7 +6,7 @@ using RTSEngine.Core.State;
 
 namespace RTSEngine.Core.AI.Brains;
 
-public class ConstructionBrain : AIBrain
+internal class ConstructionBrain : AIBrain
 {
     protected override string Think(RuntimeContext context, Player player)
     {

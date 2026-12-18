@@ -3,7 +3,9 @@ namespace RTSEngine.Core.Entities.States;
 public class HealthComponent
 {
     public int MaxHealth { get; }
-    public int CurrentHealth { get; set; }
+    // Setter internal - Core mutates via TakeDamage/ctor only;
+    // setup writes go through BuildingFactory.CreateCompleted (tests: IVT).
+    public int CurrentHealth { get; internal set; }
     public bool IsDead => CurrentHealth <= 0;
 
     public HealthComponent(int maxHealth, int startHealth)

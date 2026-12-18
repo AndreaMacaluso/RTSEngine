@@ -13,8 +13,10 @@ public sealed class Building : Entity, IHittable
     public CombatState Combat { get; }
     public bool IsDead => IsCompleted && Health.IsDead;
     public void TakeDamage(int amount) => Health.TakeDamage(amount);
-    public int ConstructionProgress { get; set; }
-    public bool IsCompleted { get; set; }
+    // Setters internal - Core mutates via ConstructionActions /
+    // BuildingFactory.CreateCompleted (setup); tests covered by IVT.
+    public int ConstructionProgress { get; internal set; }
+    public bool IsCompleted { get; internal set; }
     public ProductionState Production { get; } = new();
     public override bool IsBlocking => IsCompleted && !IsDead;
 

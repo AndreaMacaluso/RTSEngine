@@ -8,8 +8,10 @@ public sealed class Player
     /// <summary>Palette slot 1-8. Core owns the id space only; each consumer
     /// owns the actual palette (console colors, Unity colors, ...).</summary>
     public int ColorId { get; }
-    public PlayerControllerType Controller { get; set; }
-    public int Score { get; set; } = 0;
+    // Setters internal (getters stay public) - Core's ScoreSystem is the
+    // only writer; no consumer (DebugClient/Unity) assigns these.
+    public PlayerControllerType Controller { get; internal set; }
+    public int Score { get; internal set; } = 0;
     public bool IsWinner { get; internal set; }
     public EconomyState Economy { get; }
     public PopulationState Population { get; }

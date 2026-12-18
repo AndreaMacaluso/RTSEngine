@@ -46,6 +46,20 @@ public class ConstructionSystemTests
 
     [Fact]
     [Trait("Category", "Building")]
+    public void CreateCompleted_SetsCompletedAndFullHealth()
+    {
+        // The sanctioned setup API (the only way to spawn a building
+        // already finished now that IsCompleted/CurrentHealth are internal).
+        var definition = TestDefinitionFactory.CreateHouse();
+        var building = BuildingFactory.CreateCompleted(definition, 1, new GridPosition(1, 2));
+
+        Assert.True(building.IsCompleted);
+        Assert.Equal(definition.MaxHealth, building.Health.CurrentHealth);
+        Assert.Equal(0, building.ConstructionProgress);
+    }
+
+    [Fact]
+    [Trait("Category", "Building")]
     public void Update_ShouldSwitchToConstructing_WhenDestinationReached()
     {
         var player = _world.GetPlayerById(1)!;

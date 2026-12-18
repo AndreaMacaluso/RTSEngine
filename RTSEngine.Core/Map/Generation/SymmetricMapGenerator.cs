@@ -1,3 +1,4 @@
+using RTSEngine.Core.Helpers;
 using RTSEngine.Core.Map.Definitions;
 using RTSEngine.Core.Map.Runtime;
 
@@ -13,7 +14,7 @@ internal static class SymmetricMapGenerator
     {
         Validate(definition);
 
-        var random = new Random(definition.Seed);
+        var random = new DeterministicRandom(definition.Seed);
         var terrain = CreateTerrain(definition.Width, definition.Height);
         var firstSpawn = new GridPosition(definition.SpawnInset, definition.SpawnInset);
         var secondSpawn = Mirror(firstSpawn, definition);
@@ -46,7 +47,7 @@ internal static class SymmetricMapGenerator
         GridPosition firstBaseCenter,
         GridPosition secondBaseCenter,
         char[,] terrain,
-        Random random)
+        DeterministicRandom random)
     {
         var resources = new List<ResourceDefinition>();
         var occupied = new HashSet<GridPosition>();
@@ -80,7 +81,7 @@ internal static class SymmetricMapGenerator
         GridPosition secondBaseCenter,
         char[,] terrain,
         HashSet<GridPosition> occupied,
-        Random random)
+        DeterministicRandom random)
     {
         for (var attempt = 0; attempt < MaxPlacementAttempts; attempt++)
         {
@@ -116,7 +117,7 @@ internal static class SymmetricMapGenerator
         GridPosition secondBaseCenter,
         char[,] terrain,
         HashSet<GridPosition> occupied,
-        Random random)
+        DeterministicRandom random)
     {
         var positions = new List<GridPosition>();
 
@@ -185,7 +186,7 @@ internal static class SymmetricMapGenerator
         MapGenerationDefinition definition,
         GridPosition firstBaseCenter,
         GridPosition secondBaseCenter,
-        Random random)
+        DeterministicRandom random)
     {
         foreach (var patch in definition.TerrainPatches)
         {
@@ -206,7 +207,7 @@ internal static class SymmetricMapGenerator
         MapGenerationDefinition definition,
         GridPosition firstBaseCenter,
         GridPosition secondBaseCenter,
-        Random random)
+        DeterministicRandom random)
     {
         for (var attempt = 0; attempt < MaxPlacementAttempts; attempt++)
         {

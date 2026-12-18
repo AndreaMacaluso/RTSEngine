@@ -1,14 +1,14 @@
-﻿using RTSEngine.Core.Simulation;
-using RTSEngine.DebugClient.Bootstrap;
+﻿using RTSEngine.Core.Setup;
+using RTSEngine.Core.Simulation;
 using RTSEngine.DebugClient.Runtime;
-using RTSEngine.DebugClient.Scenarios;
 using RTSEngine.Core.Diagnostics;
 using RTSEngine.Core.Events;
+using RTSEngine.Core.Settings;
 namespace RTSEngine.DebugClient;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         Console.WriteLine("RTS Debug Client");
 
@@ -22,13 +22,32 @@ class Program
             logsDirectory,
             $"session_{DateTime.Now:yyyyMMdd_HHmmss}.log");
 
-        var context = SimulationBootstrap.Create(MatchPresets.WaveBattle);
+        // DebugMode comes from the CLI and defaults ON
+        // (this IS the debug client) - "--debug" is the explicit form,
+        // "--no-debug" opts out. EngineSettings is a real input
+        // (it could never be set by a consumer before).
+        var engineSettings = new EngineSettings
+        {
+            DebugMode = !args.Contains("--no-debug")
+        };
 
-        //var context = SimulationBootstrap.Create(MatchPresets.RandomMapConquest);
-
-        var logger = new Logger(context.Engine.DebugMode);
+        // Ordering fix: initialize the logger BEFORE the world is
+        // created - TriggerLoader/MissionLoader log during bootstrap and the
+        // default logger has no sinks, so that output used to be dropped.
+        var logger = new Logger(engineSettings.DebugMode);
         logger.AddSink(new FileLogSink(logPath));
         DebugSession.Initialize(logger);
+
+        // SimulationBootstrap is gone - MatchBuilder builds the match
+        // (phase 1: map, players, definitions, triggers, context, runner).
+        var runner = new MatchBuilder(MatchPresets.WaveBattle)
+            .WithContentRoot(baseDirectory)
+            .WithEngine(engineSettings)
+            .Build();
+
+        var context = runner.Context;
+
+        //var runner = new MatchBuilder(MatchPresets.RandomMapConquest)...;
 
         context.Events.Subscribe(gameEvent =>
         {
@@ -44,14 +63,13 @@ class Program
         try
         {
             DebugSession.Log.Info("context Created");
-            DebugSession.Log.Info("CreateStartingBaseScenario");
-            ScenarioBuilder.CreateStartingBaseScenario(context);
+            DebugSession.Log.Info("ApplyStartingConditions");
+            runner.ApplyStartingConditions();
             DebugSession.Log.Info("Create Simulation Runners");
-            var simulation = new SimulationRunner(context);
 
             SimulationHost.Run(
                 context.World,
-                simulation,
+                runner,
                 context);
         }
         catch (Exception ex)

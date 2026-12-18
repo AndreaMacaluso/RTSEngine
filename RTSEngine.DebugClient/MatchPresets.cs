@@ -12,12 +12,14 @@ public static class MatchPresets
         NumPlayers = 2
     };
 
+    // Wave now loads a real (empty) map JSON - the
+    // hand-rolled MapPath == "" branch was removed. Width/Height moved to
+    // the map file (Data/Maps/empty_wave.json).
     public static GameSettings WaveBattle => new()
     {
+        MapPath = "Data/Maps/empty_wave.json",
         Mode = GameMode.Wave,
         Victory = VictoryType.Score,
-        NumPlayers = 2,
-        Width = 40,
-        Height = 40
+        NumPlayers = 2
     };
 }

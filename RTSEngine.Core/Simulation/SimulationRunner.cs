@@ -1,4 +1,5 @@
 using RTSEngine.Core.State;
+using RTSEngine.Core.Setup;
 using RTSEngine.Core.Systems;
 using RTSEngine.Core.Entities.Runtime;
 
@@ -8,11 +9,29 @@ public class SimulationRunner
 {
     private readonly RuntimeContext _context;
 
+    // Build() returns the runner directly, so consumers
+    // need the context for event subscription, rendering and setup calls.
+    public RuntimeContext Context => _context;
+
     public SimulationRunner(
         RuntimeContext context)
     {
         _context = context;
     }
+
+    /// <summary>
+    /// Phase 2 of the match setup: world mutation -
+    /// grants economy, spawns the starting base, dispatches on
+    /// <see cref="GameSettings.Mode"/>. Absorbs DebugClient's
+    /// ScenarioBuilder/RandomMapStartingConditions/WaveStartingConditions/
+    /// EntitySpawner and Unity's StartingConditions.cs - the three
+    /// duplicated copies collapse in Core's <c>Setup/StartingConditions</c>.
+    /// Call AFTER you subscribed your events (the old Program.cs order:
+    /// subscribe, then scenario); nothing is published during setup today,
+    /// but the order keeps setup events observable if that ever changes.
+    /// </summary>
+    public void ApplyStartingConditions()
+        => StartingConditions.Create(_context);
 
     public void Tick()
     {

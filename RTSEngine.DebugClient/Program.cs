@@ -1,5 +1,6 @@
 ﻿using RTSEngine.Core.Setup;
 using RTSEngine.Core.Simulation;
+using RTSEngine.Core.Players;
 using RTSEngine.DebugClient.Runtime;
 using RTSEngine.Core.Diagnostics;
 using RTSEngine.Core.Events;
@@ -40,9 +41,18 @@ class Program
 
         // SimulationBootstrap is gone - MatchBuilder builds the match
         // (phase 1: map, players, definitions, triggers, context, runner).
+        // Players are declared, never derived - the builder carries no
+        // hidden default. The map generator emits exactly two spawns, so
+        // this is a two-player all-AI arena; a consumer that wants a human
+        // in the match puts a PlayerControllerType.Human descriptor here.
         var runner = new MatchBuilder(MatchPresets.WaveBattle)
             .WithContentRoot(baseDirectory)
             .WithEngine(engineSettings)
+            .WithPlayers(
+            [
+                new PlayerDescriptor(1, 1, PlayerControllerType.AI, "Player 1"),
+                new PlayerDescriptor(2, 2, PlayerControllerType.AI, "Player 2"),
+            ])
             .Build();
 
         var context = runner.Context;

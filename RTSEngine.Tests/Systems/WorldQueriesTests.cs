@@ -220,4 +220,82 @@ public class WorldQueriesTests
         Assert.Equal(2, WorldQueries.CountBuildings(world, player1, "house"));
         Assert.Equal(1, WorldQueries.CountBuildings(world, player2, "house"));
     }
+
+    // ------------------------------------------------------------------
+    // ResolveSpawnPoint (pure decision) + EnsureSpawnPoint (writer)
+    // ------------------------------------------------------------------
+
+    [Fact]
+    [Trait("Category", "SpawnPoint")]
+    public void ResolveSpawnPoint_RallyPoint_WinsOverExistingPoint()
+    {
+        var world = TestWorldFactory.CreateWorldWithTwoPlayers();
+
+        var building = BuildingFactory.Create(
+            TestDefinitionFactory.CreateTownCenter(),
+            ownerId: 1,
+            position: new GridPosition(5, 5));
+
+        // Town center 3x3 at (5,5) -> center (6,6). Building NOT registered
+        // in the world: this test isolates the decision, not occupancy.
+        building.Production.SpawnPoint = new GridPosition(1, 1);
+        building.Production.RallyPoint = new GridPosition(8, 8);
+
+        var result = WorldQueries.ResolveSpawnPoint(world, building);
+
+        // Center's neighbors are all walkable; the one closest to the rally
+        // (8,8) is (7,7) - the rally governs, not the existing point.
+        Assert.Equal(new GridPosition(7, 7), result);
+        Assert.NotEqual(new GridPosition(1, 1), result);
+    }
+
+    [Fact]
+    [Trait("Category", "SpawnPoint")]
+    public void ResolveSpawnPoint_KeepsExistingPoint_WhenNoRally()
+    {
+        var world = TestWorldFactory.CreateWorldWithTwoPlayers();
+
+        var building = BuildingFactory.Create(
+            TestDefinitionFactory.CreateTownCenter(),
+            ownerId: 1,
+            position: new GridPosition(5, 5));
+
+        var existing = new GridPosition(9, 9);
+        building.Production.SpawnPoint = existing;
+
+        var result = WorldQueries.ResolveSpawnPoint(world, building);
+
+        Assert.Equal(existing, result);
+    }
+
+    [Fact]
+    [Trait("Category", "SpawnPoint")]
+    public void ResolveSpawnPoint_FallsBackToAdjacentThenRightTile()
+    {
+        var world = TestWorldFactory.CreateWorldWithTwoPlayers();
+        var player = world.GetPlayerById(1)!;
+
+        var building = BuildingFactory.Create(
+            TestDefinitionFactory.CreateTownCenter(),
+            ownerId: 1,
+            position: new GridPosition(5, 5));
+
+        // Registering the 3x3 building (full health + completed -> IsBlocking)
+        // blocks every neighbor of its center (6,6): both adjacency lookups
+        // fail -> hard fallback (X + Width, Y).
+        building.Health.CurrentHealth = building.Health.MaxHealth;
+        building.IsCompleted = true;
+        world.Entities.Add(building, player);
+
+        Assert.Null(building.Production.RallyPoint);
+        Assert.Null(building.Production.SpawnPoint);
+
+        var result = WorldQueries.ResolveSpawnPoint(world, building);
+
+        Assert.Equal(new GridPosition(8, 5), result);
+
+        // The sanctioned writer stores exactly what the decision returned.
+        WorldQueries.EnsureSpawnPoint(world, building);
+        Assert.Equal(result, building.Production.SpawnPoint);
+    }
 }

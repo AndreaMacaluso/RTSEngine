@@ -285,9 +285,15 @@ public static class WorldQueries
             townCenter.Position);
     }
 
-    public static void EnsureSpawnPoint(
-        GameWorld world,
-        Building building)
+    /// <summary>
+    /// Pure decision: where a unit produced by this building would spawn.
+    /// A rally point wins; otherwise the already-assigned point, else the first
+    /// walkable tile next to the building (last resort: the tile right of it).
+    /// Returns null for "no opinion" (never happens today - every branch has a
+    /// hard fallback), which tells EnsureSpawnPoint to leave the point untouched.
+    /// Writes nothing - see EnsureSpawnPoint for the sanctioned writer.
+    /// </summary>
+    public static GridPosition? ResolveSpawnPoint(GameWorld world, Building building)
     {
         var center = new GridPosition(
             building.Position.X + building.Definition.Width / 2,
@@ -295,21 +301,30 @@ public static class WorldQueries
 
         if (building.Production.RallyPoint is GridPosition rallyPoint)
         {
-            building.Production.SpawnPoint =
-                FindClosestAdjacentTile(world, center, rallyPoint)
+            return FindClosestAdjacentTile(world, center, rallyPoint)
                 ?? FindAdjacentWalkableTile(world, center)
                 ?? new GridPosition(
                     building.Position.X + building.Definition.Width,
                     building.Position.Y);
         }
-        else if (building.Production.SpawnPoint is null)
-        {
-            building.Production.SpawnPoint =
-                FindAdjacentWalkableTile(world, center)
-                ?? new GridPosition(
-                    building.Position.X + building.Definition.Width,
-                    building.Position.Y);
-        }
+
+        return building.Production.SpawnPoint
+            ?? FindAdjacentWalkableTile(world, center)
+            ?? new GridPosition(
+                building.Position.X + building.Definition.Width,
+                building.Position.Y);
+    }
+
+    /// <summary>
+    /// Writes the resolved spawn point (the sanctioned writer).
+    /// A null result means "no opinion" - the current point is left untouched.
+    /// </summary>
+    public static void EnsureSpawnPoint(
+        GameWorld world,
+        Building building)
+    {
+        if (ResolveSpawnPoint(world, building) is GridPosition point)
+            building.Production.SpawnPoint = point;
     }
 
     public static GridPosition? FindClosestAdjacentTile(

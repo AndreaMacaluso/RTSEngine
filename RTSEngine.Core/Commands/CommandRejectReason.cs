@@ -7,5 +7,6 @@ public enum CommandRejectReason
     TooManyUnits = 2,
     MissingTarget = 3,
     UnknownCommand = 4,
-    NotOwner = 5
+    NotOwner = 5,
+    InsufficientResources = 6
 }

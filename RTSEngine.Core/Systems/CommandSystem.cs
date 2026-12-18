@@ -1,3 +1,4 @@
+using RTSEngine.Core.Actions;
 using RTSEngine.Core.Commands;
 using RTSEngine.Core.State;
 using RTSEngine.Core.Entities;
@@ -112,11 +113,27 @@ public static class CommandSystem
                     reason = CommandRejectReason.NotOwner;
                     return false;
                 }
-                if (production.Action == ProductionActionType.QueueUnit
-                    && string.IsNullOrEmpty(production.ProductId))
+                if (production.Action == ProductionActionType.QueueUnit)
                 {
-                    reason = CommandRejectReason.MissingTarget;
-                    return false;
+                    // Id existence (crash fix - HandleQueueUnit's Get
+                    // becomes safe) + raw affordability at processing time
+                    // (the command itself is no longer in Pending here).
+                    if (string.IsNullOrEmpty(production.ProductId)
+                        || !context.UnitRepository.Exists(production.ProductId))
+                    {
+                        reason = CommandRejectReason.MissingTarget;
+                        return false;
+                    }
+
+                    var product = context.UnitRepository.Get(production.ProductId);
+                    var owner = context.World.GetPlayerById(production.PlayerId);
+
+                    if (owner != null
+                        && !EconomyActions.CanAfford(owner, product.Costs))
+                    {
+                        reason = CommandRejectReason.InsufficientResources;
+                        return false;
+                    }
                 }
                 if (production.Action == ProductionActionType.SetSpawnPoint
                     && !production.Target.HasValue)
@@ -418,6 +435,13 @@ public static class CommandSystem
         if (building.Definition.Produces.Count > 0)
         {
             WorldQueries.EnsureSpawnPoint(world, building);
+        }
+
+        // Pay-then-enqueue is atomic: ValidateCommand checked affordability
+        // immediately before this handler runs (same Update loop iteration).
+        if (!EconomyActions.TryPay(player, productionDefinition.Costs))
+        {
+            return;
         }
 
         building.Production.Add(

@@ -74,6 +74,10 @@ public class UnitProductionFlowTests
 
         _world.Entities.Add(building, player);
 
+        // Payment is enforced at processing time - without funds the
+        // queued command would be rejected as InsufficientResources.
+        player.Economy.Add(ResourceType.Food, 50);
+
 
         _context.CommandQueue.Enqueue(
             new ProductionCommand
@@ -117,8 +121,16 @@ public class UnitProductionFlowTests
         var pending = _context.CommandQueue.Pending.ToArray();
         Assert.Single(pending);
         Assert.IsType<ProductionCommand>(pending[0]);
+
+        // Click = validate-and-enqueue only (no payment, no reserve).
+        Assert.Equal(50, player.Economy.Get(ResourceType.Food));
+        Assert.Equal(0, player.Population.Reserved);
+
+        // Processing pays and creates the task (pay-on-process).
+        CommandSystem.Update(_context);
+
         Assert.Equal(0, player.Economy.Get(ResourceType.Food));
-        Assert.Equal(1, player.Population.Reserved);
+        Assert.NotNull(building.Production.Current);
     }
 
     [Fact]

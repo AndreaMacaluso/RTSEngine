@@ -8,6 +8,7 @@ using RTSEngine.Core.Map.Runtime;
 using RTSEngine.Core.Players;
 using RTSEngine.Core.State;
 using RTSEngine.Core.Settings;
+using RTSEngine.Core.Systems;
 using RTSEngine.Core.Systems.Pathfinding;
 using RTSEngine.Tests.TestHelpers;
 using RTSEngine.Core.Events;
@@ -82,7 +83,7 @@ public class ProductionAIActionsTests
 
     [Fact]
     [Trait("Category", "AI")]
-    public void TrainVillager_ShouldSpendFood_WhenSuccessful()
+    public void TrainVillager_ShouldPayFood_WhenCommandProcessed()
     {
         var tc = BuildingFactory.Create(
             TestDefinitionFactory.CreateTownCenter(),
@@ -95,14 +96,23 @@ public class ProductionAIActionsTests
         _player.Economy.Add(ResourceType.Food, 100);
 
         ProductionAIActions.TrainVillager(_context, tc);
+
+        // The click only enqueues - payment happens at processing.
+        Assert.Equal(100, _player.Economy.Get(ResourceType.Food));
+
+        CommandSystem.Update(_context);
 
         Assert.Equal(50, _player.Economy.Get(ResourceType.Food));
     }
 
     [Fact]
     [Trait("Category", "AI")]
-    public void TrainVillager_ShouldReservePopulation_WhenSuccessful()
+    public void TrainVillager_ShouldReservePopulation_WhenProductionStarts()
     {
+        // Reservation moves from click to production start - a task
+        // with 0 ticks would spawn on the first tick, so give it 2.
+        _context.UnitRepository.Get("villager").ProductionTimeTicks = 2;
+
         var tc = BuildingFactory.Create(
             TestDefinitionFactory.CreateTownCenter(),
             _player.Id,
@@ -114,6 +124,14 @@ public class ProductionAIActionsTests
         _player.Economy.Add(ResourceType.Food, 100);
 
         ProductionAIActions.TrainVillager(_context, tc);
+
+        Assert.Equal(0, _player.Population.Reserved);
+
+        CommandSystem.Update(_context);
+
+        Assert.Equal(0, _player.Population.Reserved);
+
+        ProductionSystem.Update(_context);
 
         Assert.Equal(1, _player.Population.Reserved);
     }

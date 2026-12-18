@@ -21,7 +21,12 @@ public class CommandValidationTests
         var context = new RuntimeContext
         {
             World = world,
-            UnitRepository = new UnitDefinitionRepository([]),
+            // QueueUnit validation resolves the product id (Exists +
+            // CanAfford) - a repo with the villager exercises both paths.
+            UnitRepository = new UnitDefinitionRepository(
+            [
+                TestDefinitionFactory.CreateVillager()
+            ]),
             BuildingRepository = new BuildingDefinitionRepository([]),
             CommandQueue = new CommandQueue(),
             PathFinder = new AStarPathFinder(new GroundMovementFilter()),
@@ -188,6 +193,54 @@ public class CommandValidationTests
         context.Events.Flush();
 
         AssertRejected(captured, "MissingTarget:ProductionCommand");
+    }
+
+    [Fact]
+    [Trait("Category", "CommandValidation")]
+    public void ProductionQueueUnit_WithUnknownProductId_PublishesMissingTargetReason()
+    {
+        // Crash regression: "dragon" passes the old null/empty check and
+        // used to throw KeyNotFoundException in HandleQueueUnit.
+        var captured = new List<GameEvent>();
+        var world = TestWorldFactory.CreateWorldWithTwoPlayers();
+        var context = CreateContext(world, captured);
+
+        context.CommandQueue.Enqueue(new ProductionCommand
+        {
+            PlayerId = 1,
+            BuildingId = 1,
+            Action = ProductionActionType.QueueUnit,
+            ProductId = "dragon"
+        });
+
+        CommandSystem.Update(context);
+        context.Events.Flush();
+
+        AssertRejected(captured, "MissingTarget:ProductionCommand");
+    }
+
+    [Fact]
+    [Trait("Category", "CommandValidation")]
+    public void ProductionQueueUnit_WithoutResources_PublishesInsufficientResourcesReason()
+    {
+        // Queue admission: no food granted -> the command never reaches
+        // the handler, so no task can be queued unaffordably.
+        var captured = new List<GameEvent>();
+        var world = TestWorldFactory.CreateWorldWithTwoPlayers();
+        var context = CreateContext(world, captured);
+
+        context.CommandQueue.Enqueue(new ProductionCommand
+        {
+            PlayerId = 1,
+            BuildingId = 1,
+            Action = ProductionActionType.QueueUnit,
+            ProductId = "villager"
+        });
+
+        CommandSystem.Update(context);
+        context.Events.Flush();
+
+        AssertRejected(captured, "InsufficientResources:ProductionCommand");
     }
 
     [Fact]

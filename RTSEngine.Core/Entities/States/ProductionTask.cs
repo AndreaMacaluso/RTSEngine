@@ -4,6 +4,12 @@ public sealed class ProductionTask
 {
     public string ProductId { get; }
     public int RemainingTicks { get; private set; }
+
+    // True while this task holds one population reservation
+    // (taken when production starts, converted on spawn,
+    //  released on spawn failure or building destruction).
+    public bool PopulationReserved { get; set; }
+
     public ProductionTask(
         string productId,
         int productionTime)

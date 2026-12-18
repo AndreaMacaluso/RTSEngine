@@ -113,6 +113,21 @@ public static class CleanupSystem
         GameWorld world,
         Building building)
     {
+        // Release the active task's reservation FIRST - a
+        // producing building without a population bonus would otherwise leak.
+        var task = building.Production.Current;
+
+        if (task is { PopulationReserved: true })
+        {
+            var owner = world.GetPlayerById(building.OwnerId);
+
+            if (owner != null)
+            {
+                PopulationActions.ReleaseReservedPopulation(owner, 1);
+                task.PopulationReserved = false;
+            }
+        }
+
         if (building.Definition.PopulationBonus <= 0)
         {
             return;

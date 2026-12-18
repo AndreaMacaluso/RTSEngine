@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RTSEngine.Core.Entities.Buildings;
 using RTSEngine.Core.Entities.Definitions;
 using RTSEngine.Core.Entities.Runtime;
@@ -24,6 +25,21 @@ public static class ProductionActions
         if (task == null)
         {
             return;
+        }
+
+        if (!task.PopulationReserved)
+        {
+            var owner = context.World.GetPlayerById(building.OwnerId);
+
+            if (owner == null
+                || !PopulationActions.TryReservePopulation(owner, 1))
+            {
+                // Stall: no population space - the task does not tick
+                // until a slot frees up (the cycle's pay-on-process contract).
+                return;
+            }
+
+            task.PopulationReserved = true;
         }
 
         task.Tick();
@@ -55,6 +71,7 @@ public static class ProductionActions
 
         if (spawnPosition is null)
         {
+            ReleaseTaskPopulation(context, building, task);
             return;
         }
 
@@ -73,6 +90,7 @@ public static class ProductionActions
             }
             else
             {
+                ReleaseTaskPopulation(context, building, task);
                 return;
             }
         }
@@ -83,19 +101,23 @@ public static class ProductionActions
             position);
 
         var unitPlayer = world.GetPlayerById(building.OwnerId) as Player;
-        if (unitPlayer is not null)
+        if (unitPlayer is null)
         {
-            world.Entities.Add(unit, unitPlayer);
-
-            context.Events.Publish(new GameEvent
-            {
-                Tick = world.CurrentTick,
-                Type = EventType.UnitSpawned,
-                EntityId = unit.Id,
-                OwnerId = building.OwnerId,
-                Position = unit.Position
-            });
+            // The unit never entered the world: give the population slot back.
+            ReleaseTaskPopulation(context, building, task);
+            return;
         }
+
+        world.Entities.Add(unit, unitPlayer);
+
+        context.Events.Publish(new GameEvent
+        {
+            Tick = world.CurrentTick,
+            Type = EventType.UnitSpawned,
+            EntityId = unit.Id,
+            OwnerId = building.OwnerId,
+            Position = unit.Position
+        });
 
         DebugSession.Log.Debug(
             "UnitSpawned",
@@ -113,7 +135,7 @@ public static class ProductionActions
             CommandSystem.AssignMoveTarget(unit, rallyPoint, context);
         }
 
-        CompleteUnitSpawned(context, building);
+        CompleteUnitSpawned(context, building, task);
     }
 
     private static bool TrainUnit(
@@ -135,7 +157,13 @@ public static class ProductionActions
 
     // TryTrainUnit is the only entry point for unit production.
     // Do not call TrainUnit directly — all production must go through TryTrainUnit
-    // to ensure costs and population are validated before queuing.
+    // to ensure costs are validated before queuing.
+    //
+    // Click-time contract: validate-and-enqueue. Payment happens later,
+    // atomically, in CommandSystem.HandleQueueUnit; population is reserved when
+    // production starts. Affordability subtracts the costs of
+    // production commands still waiting in the command queue, so rapid clicks
+    // can never queue more units than the player can pay for.
     public static bool TryTrainUnit(
     RuntimeContext context,
     Building building,
@@ -148,23 +176,82 @@ public static class ProductionActions
         var player = context.World.GetPlayerById(building.OwnerId);
         if (player == null) { return false; }
 
-        foreach (var cost in unitDefinition.Costs)
-            if (!player.Economy.Has(cost.Type, cost.Amount)) { return false; }
-
-        if (!PopulationActions.TryReservePopulation(player, 1)) { return false; }
+        var pending = CollectPendingProductionCosts(context, player.Id);
 
         foreach (var cost in unitDefinition.Costs)
-            player.Economy.Spend(cost.Type, cost.Amount);
+        {
+            var committed = pending.GetValueOrDefault(cost.Type);
+
+            if (player.Economy.Get(cost.Type) - committed < cost.Amount)
+            {
+                return false;
+            }
+        }
 
         return TrainUnit(context, building, unitDefinition);
     }
 
+    // Costs of every QueueUnit command for this player still waiting in the
+    // command queue (they will pay when they are processed).
+    private static Dictionary<ResourceType, int> CollectPendingProductionCosts(
+        RuntimeContext context,
+        int playerId)
+    {
+        var pending = new Dictionary<ResourceType, int>();
+
+        foreach (var queued in context.CommandQueue.Pending)
+        {
+            if (queued is not ProductionCommand command
+                || command.Action != ProductionActionType.QueueUnit
+                || command.PlayerId != playerId
+                || string.IsNullOrEmpty(command.ProductId)
+                || !context.UnitRepository.Exists(command.ProductId))
+            {
+                continue;
+            }
+
+            foreach (var cost in context.UnitRepository.Get(command.ProductId).Costs)
+            {
+                pending[cost.Type] = pending.GetValueOrDefault(cost.Type) + cost.Amount;
+            }
+        }
+
+        return pending;
+    }
+
     private static void CompleteUnitSpawned(
         RuntimeContext context,
-        Building building)
+        Building building,
+        ProductionTask task)
     {
+        if (!task.PopulationReserved)
+        {
+            return;
+        }
+
         var player = context.World.GetPlayerById(building.OwnerId);
         if (player == null) { return; }
+
         PopulationActions.CompleteReservedPopulation(player, 1);
+        task.PopulationReserved = false;
+    }
+
+    // Give a held reservation back without converting it - spawn-failure
+    // paths and the owner-player-null path (no unit is produced there).
+    private static void ReleaseTaskPopulation(
+        RuntimeContext context,
+        Building building,
+        ProductionTask task)
+    {
+        if (!task.PopulationReserved)
+        {
+            return;
+        }
+
+        var player = context.World.GetPlayerById(building.OwnerId);
+        if (player == null) { return; }
+
+        PopulationActions.ReleaseReservedPopulation(player, 1);
+        task.PopulationReserved = false;
     }
 }

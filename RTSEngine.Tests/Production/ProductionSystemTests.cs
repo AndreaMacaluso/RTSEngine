@@ -69,6 +69,9 @@ public class ProductionSystemTests
 
         _world.Entities.Add(building, player);
 
+        // Without pop space the task would stall at cap 0.
+        PopulationActions.IncreaseCap(player, 5);
+
         building.Production.Add(
             new ProductionTask(
                 "villager",
@@ -79,6 +82,9 @@ public class ProductionSystemTests
         Assert.Equal(
             2,
             building.Production.Current!.RemainingTicks);
+
+        // Reserve-on-first-tick: the task now holds the slot it will spawn into.
+        Assert.Equal(1, player.Population.Reserved);
     }
 
     [Fact]
@@ -94,7 +100,6 @@ public class ProductionSystemTests
         _world.Entities.Add(building, player);
 
         PopulationActions.IncreaseCap(player, 5);
-        PopulationActions.TryReservePopulation(player, 1);
 
         var spawnPoint = new GridPosition(9,5);
         building.Production.SpawnPoint = spawnPoint;

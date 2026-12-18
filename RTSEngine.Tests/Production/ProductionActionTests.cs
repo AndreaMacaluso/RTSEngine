@@ -108,7 +108,6 @@ public class ProductionActionTests
     {
         var player = _world.GetPlayerById(1)!;
         PopulationActions.IncreaseCap(player, 5);
-        PopulationActions.TryReservePopulation(player, 1);
 
         _townCenter.Production.Add(
             new ProductionTask(
@@ -137,7 +136,6 @@ public class ProductionActionTests
     {
         var player = _world.GetPlayerById(1)!;
         PopulationActions.IncreaseCap(player, 5);
-        PopulationActions.TryReservePopulation(player, 1);
 
         _townCenter.Production.Add(
             new ProductionTask(

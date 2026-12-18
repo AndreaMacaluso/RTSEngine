@@ -14,7 +14,7 @@ public class EconomyActionsTests
     public void CanAfford_ShouldReturnCorrectResult(
         int woodAmount, int goldAmount, int woodCost, int goldCost, bool expected)
     {
-        var player = new Player(1, "", ConsoleColor.Gray, PlayerControllerType.Human);
+        var player = new Player(1, "", 1, PlayerControllerType.Human);
 
         if (woodAmount > 0) player.Economy.Add(ResourceType.Wood, woodAmount);
         if (goldAmount > 0) player.Economy.Add(ResourceType.Gold, goldAmount);
@@ -33,7 +33,7 @@ public class EconomyActionsTests
     public void TryPay_ShouldReturnResultAndAdjustResources(
         int initialWood, int woodCost, bool expectedResult, int expectedRemaining)
     {
-        var player = new Player(1, "", ConsoleColor.Gray, PlayerControllerType.Human);
+        var player = new Player(1, "", 1, PlayerControllerType.Human);
 
         player.Economy.Add(ResourceType.Wood, initialWood);
 
@@ -52,7 +52,7 @@ public class EconomyActionsTests
     [Trait("Category", "Economy")]
     public void Refund_ShouldRestoreResources()
     {
-        var player = new Player(1, "", ConsoleColor.Gray, PlayerControllerType.Human);
+        var player = new Player(1, "", 1, PlayerControllerType.Human);
 
        var costs = new List<ResourceCost>
         {

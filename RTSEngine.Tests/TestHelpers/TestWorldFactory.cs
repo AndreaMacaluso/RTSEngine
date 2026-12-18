@@ -46,11 +46,11 @@ public static class TestWorldFactory
         }
         GameWorld world = new GameWorld(map, visibility: visibility);
 
-        Player player1 = new Player(1, "", ConsoleColor.Gray, PlayerControllerType.Human);
+        Player player1 = new Player(1, "", 1, PlayerControllerType.Human);
 
         world.AddPlayer(player1);
 
-        Player player2 = new Player(2, "", ConsoleColor.Gray, PlayerControllerType.Human);
+        Player player2 = new Player(2, "", 2, PlayerControllerType.Human);
 
         world.AddPlayer(player2);
 

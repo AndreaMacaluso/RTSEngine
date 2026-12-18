@@ -5,7 +5,9 @@ public sealed class Player
 {
     public int Id { get; }
     public string Name { get; set; } = "";
-    public ConsoleColor Color { get; set; }
+    /// <summary>Palette slot 1-8. Core owns the id space only; each consumer
+    /// owns the actual palette (console colors, Unity colors, ...).</summary>
+    public int ColorId { get; }
     public PlayerControllerType Controller { get; set; }
     public int Score { get; set; } = 0;
     public bool IsWinner { get; internal set; }
@@ -33,12 +35,16 @@ public sealed class Player
     public Player(
         int id,
         string name,
-        ConsoleColor color,
+        int colorId,
         PlayerControllerType controller)
     {
+        if (colorId is < 1 or > 8)
+            throw new ArgumentOutOfRangeException(
+                nameof(colorId), colorId, "ColorId must be in 1-8.");
+
         Id = id;
         Name = name;
-        Color = color;
+        ColorId = colorId;
         Controller = controller;
 
         Economy = new EconomyState();

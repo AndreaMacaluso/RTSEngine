@@ -68,6 +68,7 @@ public sealed class GameSnapshot
                 {
                     p.Id,
                     p.Name,
+                    p.ColorId,
                     p.Score,
                     Wood = p.Economy.Get(Map.Runtime.ResourceType.Wood),
                     Food = p.Economy.Get(Map.Runtime.ResourceType.Food),

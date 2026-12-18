@@ -70,7 +70,7 @@ public static class ConsoleRenderer
 
         if (unit != null && (unit.OwnerId == playerId || !dimmed))
         {
-            RenderUnit(unit);
+            RenderUnit(world, unit);
 
             return;
         }
@@ -83,7 +83,7 @@ public static class ConsoleRenderer
                 || !dimmed
                 || IsRemembered(world, playerId, building)))
         {
-            RenderBuilding(building, position);
+            RenderBuilding(world, building, position);
 
             return;
         }
@@ -105,7 +105,7 @@ public static class ConsoleRenderer
 
         if (spawn != null)
         {
-            RenderSpawn(spawn);
+            RenderSpawn(world, spawn);
 
             return;
         }
@@ -157,7 +157,7 @@ public static class ConsoleRenderer
         Console.Write(symbol);
     }
 
-    private static void RenderUnit(Unit unit)
+    private static void RenderUnit(GameWorld world, Unit unit)
     {
         if (unit.IsDead)
         {
@@ -166,7 +166,7 @@ public static class ConsoleRenderer
             return;
         }
 
-        Console.ForegroundColor = GetOwnerColor(unit.OwnerId);
+        Console.ForegroundColor = GetOwnerColor(world, unit.OwnerId);
 
         string symbol = unit.Definition.Category switch
         {
@@ -191,10 +191,11 @@ public static class ConsoleRenderer
     }
 
     private static void RenderBuilding(
+        GameWorld world,
         Building building,
         GridPosition position)
     {
-        Console.ForegroundColor = GetOwnerColor(building.OwnerId);
+        Console.ForegroundColor = GetOwnerColor(world, building.OwnerId);
 
         var symbol = building.IsCompleted
             ? GetBuildingSymbol(building, position)
@@ -238,27 +239,33 @@ public static class ConsoleRenderer
     }
 
     private static void RenderSpawn(
+        GameWorld world,
         SpawnPointDefinition spawn)
     {
-        Console.ForegroundColor =
-            spawn.PlayerId switch
-            {
-                1 => ConsoleColor.Blue,
-                2 => ConsoleColor.Red,
-                _ => ConsoleColor.White
-            };
+        Console.ForegroundColor = GetOwnerColor(world, spawn.PlayerId);
 
         Console.Write("⌂ ");
     }
 
-    private static ConsoleColor GetOwnerColor(int ownerId)
+    private static ConsoleColor ColorIdToConsole(int colorId) => colorId switch
     {
-        return ownerId switch
-        {
-            1 => ConsoleColor.Blue,
-            2 => ConsoleColor.Red,
-            _ => ConsoleColor.White
-        };
+        1 => ConsoleColor.Blue,
+        2 => ConsoleColor.Red,
+        3 => ConsoleColor.Yellow,
+        4 => ConsoleColor.Green,
+        5 => ConsoleColor.Cyan,
+        6 => ConsoleColor.Magenta,
+        7 => ConsoleColor.White,
+        8 => ConsoleColor.Gray,
+        _ => ConsoleColor.White
+    };
+
+    private static ConsoleColor GetOwnerColor(GameWorld world, int ownerId)
+    {
+        var player = world.GetPlayerById(ownerId);
+        return player is null
+            ? ConsoleColor.White
+            : ColorIdToConsole(player.ColorId);
     }
 
     private static ConsoleColor GetTileColor(
@@ -319,7 +326,7 @@ public static class ConsoleRenderer
 
         foreach (var player in world.Players)
         {
-            Console.ForegroundColor = GetOwnerColor(player.Id);
+            Console.ForegroundColor = GetOwnerColor(world, player.Id);
 
             var units = world.Entities.Units
                 .Where(u => u.OwnerId == player.Id && !u.IsDead)

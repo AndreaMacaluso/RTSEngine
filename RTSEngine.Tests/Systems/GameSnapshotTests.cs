@@ -16,7 +16,7 @@ public class GameSnapshotTests
     public void Capture_ShouldIncludeAllEntities_WhenWorldHasEntities()
     {
         var world = TestWorldFactory.CreateWorld();
-        var player = new Player(1, "Red", ConsoleColor.Red, PlayerControllerType.Human);
+        var player = new Player(1, "Red", 2, PlayerControllerType.Human);
         world.AddPlayer(player);
 
         var villagerDefinition = TestDefinitionFactory.CreateVillager();
@@ -41,7 +41,7 @@ public class GameSnapshotTests
     public void Serialize_ShouldProduceValidJson_WhenCalled()
     {
         var world = TestWorldFactory.CreateWorld();
-        var player = new Player(1, "Red", ConsoleColor.Red, PlayerControllerType.Human);
+        var player = new Player(1, "Red", 2, PlayerControllerType.Human);
         world.AddPlayer(player);
 
         var snapshot = GameSnapshot.Capture(world);
@@ -56,7 +56,7 @@ public class GameSnapshotTests
     public void Deserialize_ShouldRestoreSnapshot_WhenCalledWithValidJson()
     {
         var world = TestWorldFactory.CreateWorld();
-        var player = new Player(1, "Red", ConsoleColor.Red, PlayerControllerType.Human);
+        var player = new Player(1, "Red", 2, PlayerControllerType.Human);
         world.AddPlayer(player);
 
         var original = GameSnapshot.Capture(world);
@@ -75,7 +75,7 @@ public class GameSnapshotTests
     public void Capture_ShouldIncludeDeadUnits_WhenUnitIsDead()
     {
         var world = TestWorldFactory.CreateWorld();
-        var player = new Player(1, "Red", ConsoleColor.Red, PlayerControllerType.Human);
+        var player = new Player(1, "Red", 2, PlayerControllerType.Human);
         world.AddPlayer(player);
 
         var villagerDefinition = TestDefinitionFactory.CreateVillager();
@@ -93,7 +93,7 @@ public class GameSnapshotTests
     public void Roundtrip_ShouldPreserveData_WhenSerializeAndDeserialize()
     {
         var world = TestWorldFactory.CreateWorld();
-        var player = new Player(1, "Red", ConsoleColor.Red, PlayerControllerType.Human);
+        var player = new Player(1, "Red", 2, PlayerControllerType.Human);
         player.Economy.Add(ResourceType.Wood, 100);
         player.Economy.Add(ResourceType.Food, 200);
         world.AddPlayer(player);

@@ -6,6 +6,7 @@ using RTSEngine.Core.Map.Runtime;
 using RTSEngine.Core.Players;
 using RTSEngine.Tests.TestHelpers;
 using Xunit;
+using System.Text.Json;
 
 namespace RTSEngine.Tests.Systems;
 
@@ -109,5 +110,14 @@ public class GameSnapshotTests
         Assert.NotNull(restored);
         Assert.Single(restored!.Units);
         Assert.Single(restored.Players);
+
+        // Controller policy survives the round trip. Numeric enum -
+        // GameSnapshot's options carry no JsonStringEnumConverter (the
+        // string-enum rule covers the command envelope only).
+        var restoredPlayer = Assert.IsType<JsonElement>(
+            restored.Players[0]);
+        Assert.Equal(
+            (int)PlayerControllerType.Human,
+            restoredPlayer.GetProperty("controller").GetInt32());
     }
 }

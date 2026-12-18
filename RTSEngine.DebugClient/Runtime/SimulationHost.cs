@@ -4,6 +4,7 @@ using RTSEngine.DebugClient.Renders;
 using RTSEngine.Core.Diagnostics;
 using RTSEngine.Core.Settings;
 using RTSEngine.Core.Entities.Runtime;
+using System.Diagnostics;
 
 namespace RTSEngine.DebugClient.Runtime;
 
@@ -14,6 +15,12 @@ public static class SimulationHost
         SimulationRunner simulation,
         RuntimeContext context)
     {
+        // Fixed-timestep pacing at GameSettings.TickRate
+        // (Settings.Speed is the delta multiplier - Fast (2)
+        // = 2x ticks/s). Render decoupled: only when a tick ran.
+        var step = new FixedTimestep(context.Settings.TickRate);
+        var lastTimestamp = Stopwatch.GetTimestamp();
+
         while (true)
         {
             if (!HandleInput(world, simulation))
@@ -21,11 +28,25 @@ public static class SimulationHost
                 return;
             }
 
-            simulation.Tick();
+            var now = Stopwatch.GetTimestamp();
+            var elapsed =
+                (now - lastTimestamp) / (double)Stopwatch.Frequency;
+            lastTimestamp = now;
 
-            RenderFrame(world, context);
-            int sleepMs = Math.Max(1, 300 / Math.Max(1, (int)context.Settings.Speed));
-            Thread.Sleep(sleepMs);
+            int ticks = step.Advance(
+                elapsed * (double)context.Settings.Speed);
+
+            for (int i = 0; i < ticks; i++)
+            {
+                simulation.Tick();
+            }
+
+            if (ticks > 0)
+            {
+                RenderFrame(world, context);
+            }
+
+            Thread.Sleep(1);
         }
     }
 

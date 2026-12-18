@@ -69,9 +69,12 @@ public class WorldQueriesTests
         world.Entities.Add(tree);
         world.Entities.Add(gold);
 
+        // WorldQueries.FindClosestResource was folded into
+        // FogQueries.FindClosestVisibleResource (fog refactor).
         var result =
-            WorldQueries.FindClosestResource(
+            FogQueries.FindClosestVisibleResource(
                 world,
+                world.Fog.ScopeFor(1),
                 new GridPosition(3, 3));
 
         Assert.Equal(tree.Id, result!.Id);
@@ -89,8 +92,9 @@ public class WorldQueriesTests
         world.Entities.Add(gold);
         
         var result =
-            WorldQueries.FindClosestResource(
+            FogQueries.FindClosestVisibleResource(
                 world,
+                world.Fog.ScopeFor(1),
                 new GridPosition(3, 3),
                 ResourceType.Gold);
         Assert.NotNull(result);

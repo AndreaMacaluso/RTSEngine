@@ -177,7 +177,10 @@ spawn
 6. **Adopt the consumer APIs shipped 2026-12-19** (Unity side; DebugClient already adopted them): `CommandIssuer` for input → commands, `WorldQueries.ReadTile` for the per-tile render read, `FixedPoint.ToGrid`, `EconomyActions.Grant`, `EventType.MatchEnded` + `MatchResults` (`GameOverScreen` should read results instead of re-deriving victory).
 7. **Full regression**: DebugClient match run + Unity play test (menu → lobby → match → game over → restart).
 
-Remaining "primitive" calls after migration (all documented exceptions): `RuntimeEntities.Add` (if still needed post-`MatchBuilder`), `GameWorld.Pause/Resume`, `AddPlayer` (if not fully absorbed).
+Remaining "primitive" calls after migration: `GameWorld.Pause/Resume` only —
+`RuntimeEntities.Add`, `AddPlayer`, `IncreaseCap`, `EnsureSpawnPoint` and every
+other writer went `internal` in the sovereign sweep (2026-12-20); the setup
+path lives entirely inside `MatchBuilder`.
 
 ---
 

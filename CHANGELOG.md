@@ -9,7 +9,45 @@ a minor, fixes a patch; everything is logged here. Tier definitions live in
 **Version source of truth:** the Unity submodule pin; tags map the pinned
 commit to `MAJOR.MINOR.PATCH` (`git describe` inside the submodule reports it).
 
-## [Unreleased] — becomes `v1.0.0` at freeze
+## [Unreleased] — becomes `v2.0.0`
+
+### Changed
+
+- **Sovereign-simulation sweep** — the simulation is now closed to direct
+  mutation: consumers read state, request via commands, react to events, and
+  nothing else. The production spawn-point hole is also fixed (below).
+- DebugClient input is dead after `GAME OVER` (only Escape quits), the
+  console render shows terrain truthfully (`RenderMode.Extended`), and the
+  file log sink is disposed on exit.
+
+### Fixed
+
+- **Produced units are never silently lost** — if the spawn tile is fully
+  blocked, production now holds the task (reservation released, retry next
+  tick) instead of dropping the paid unit. The stale `//@ToDo` describing
+  this hole is gone.
+
+### Breaking
+
+Migration notes: `plans/api/API_STABILITY.md` §8 (sovereign sweep row).
+
+- **All remaining public writers on the read surface are `internal`:**
+  economy (`EconomyState.Add/Spend`, `EconomyActions.TryPay/Refund`),
+  world (`GameWorld.Finish/AdvanceTick/AddPlayer`, `EventBus.Publish/Flush`,
+  `RuntimeEntities` Add/Remove/`GenerateEntityId`/`MarkSpatialDirty`,
+  `TileMap.SetTile` + `Tile` setters, `FogOfWar.Reveal`,
+  `WorldQueries.EnsureSpawnPoint`), entities (`Entity.Position/CurrentTask`,
+  `TakeDamage` family, `ResourceNode.Gather` + setters), state containers
+  (`MovementState`/`CombatState`/`GatherState`/`BuildState`/
+  `ProductionState`/`ProductionTask`/`PopulationState` setters and mutators),
+  players (`Player.Name`), `PopulationActions` mutators,
+  `ProjectileState` mutators. Reads and `Pause`/`Resume`/`Subscribe`/
+  `Unsubscribe`/`CommandIssuer`/`EconomyActions.Grant` stay public.
+- **`IHittable` and `DamageCalculator` are `internal`** (Core-only combat
+  plumbing).
+- Grants are `EconomyActions.Grant` only; setup is `MatchBuilder` only.
+
+## [1.0.0] - 2026-12-19
 
 ### Added
 

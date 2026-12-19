@@ -110,12 +110,14 @@ runner.Step();
 
 ```csharp
 world.State      // Running | Paused | Finished
-world.Pause(); world.Resume(); world.Finish();
+world.Pause(); world.Resume();
 world.CurrentTick
 ```
 
 Pause/resume is the one lifecycle exception to the "no direct mutation" rule:
-there is no pause command, and this is the official API for it.
+there is no pause command, and this is the official API for it. `Finish()` and
+`AdvanceTick()` are engine-internal — a match ends through its end conditions,
+never by consumer hand.
 
 ---
 
@@ -284,7 +286,7 @@ Per-entity:
 unit.OwnerId, unit.Position, unit.CurrentTask, unit.IsDead
 unit.Definition      // static data: Id, Name, MaxHealth, CanGather/CanBuild/CanAttack…
 unit.Health          // CurrentHealth / MaxHealth
-unit.Movement        // Destination, CurrentStep, PathQueue, Speed
+unit.Movement        // Destination, CurrentStep, Speed, Progress (PathQueue is engine-internal)
 unit.Gather, unit.Build, unit.Combat
 
 building.IsCompleted, building.ConstructionProgress, building.Production
@@ -339,7 +341,7 @@ WorldQueries.FindBuilding(world, player, "town_center") / HasBuilding(...)
 WorldQueries.FindClosestDeposit(world, player, pos, resourceType)
 WorldQueries.FindBuildPosition(world, player, definition)   // placement hint
 WorldQueries.ResolveSpawnPoint(world, building)   // pure decision, writes nothing
-WorldQueries.EnsureSpawnPoint(world, building)    // the sanctioned writer
+WorldQueries.EnsureSpawnPoint(world, building)    // engine-internal (composition root / production only)
 
 // UnitQueries — player-level counts and filters
 UnitQueries.CountUnits(world, player, "villager")
@@ -393,16 +395,15 @@ These are the only places a consumer may mutate gameplay state, and they are
 ```csharp
 // population
 PopulationActions.CanAddPopulation(player, amount)
-PopulationActions.AddPopulation(player, amount)
-PopulationActions.IncreaseCap(player, amount) / DecreaseCap(...)
 PopulationActions.TryReservePopulation / CompleteReservedPopulation / ReleaseReservedPopulation
+// AddPopulation / IncreaseCap / DecreaseCap: engine-internal (spawn/despawn/setup only)
 
 // economy
 EconomyActions.CanAfford(player, costs)      // bool
-EconomyActions.TryPay(player, costs)         // bool: checks then spends
-EconomyActions.Refund(player, costs)
-EconomyActions.Grant(player, costs)          // give resources (setup, bonuses)
+EconomyActions.Grant(player, costs)          // give resources (setup, bonuses) — the sanctioned grant path
 EconomyActions.Grant(player, type, amount)   // single-resource overload; <= 0 ignored
+// TryPay / Refund are engine-internal: commands and systems pay inside
+// the simulation; consumers only ever Grant.
 
 // entities at setup
 BuildingFactory.Create(definition, ownerId, position)

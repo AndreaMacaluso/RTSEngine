@@ -10,5 +10,6 @@ public enum EventType
     BuildingRemoved = 5,
     ConstructionCompleted = 6,
     DamageDealt = 7,
-    CommandRejected = 8
+    CommandRejected = 8,
+    MatchEnded = 9
 }

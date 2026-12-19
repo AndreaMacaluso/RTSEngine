@@ -1,5 +1,7 @@
 using RTSEngine.Core.Entities.Runtime;
+using RTSEngine.Core.Events;
 using RTSEngine.Core.Players;
+using RTSEngine.Core.State;
 
 namespace RTSEngine.Core.Triggers;
 
@@ -12,6 +14,12 @@ internal sealed class EndGameEffect : ITriggerEffect
     public void Execute(RuntimeContext context)
     {
         var world = context.World;
+
+        // Transition guard: Step() does not check world state, so a
+        // looping trigger (or a manual Step after the match ended) can
+        // run this again - the signal must fire exactly once, on the
+        // Running/Paused -> Finished edge only.
+        bool alreadyFinished = world.State == WorldState.Finished;
 
         bool victoryAlreadyAssigned = false;
         foreach (var player in world.Players)
@@ -40,6 +48,24 @@ internal sealed class EndGameEffect : ITriggerEffect
 
             if (survivor is not null)
                 survivor.IsWinner = true;
+        }
+
+        // Signal before the state flips: published within this tick's
+        // flush (the runner flushes at end of Step, before the tick
+        // counter advances), so subscribers see it in the same tick the
+        // match ended - and Tick() early-returns afterwards, so this is
+        // the last chance to deliver it. Payload = winner ids, "" = draw;
+        // the typed shape is MatchResults.Capture(world).
+        if (!alreadyFinished)
+        {
+            context.Events.Publish(new GameEvent
+            {
+                Tick = world.CurrentTick,
+                Type = EventType.MatchEnded,
+                Payload = string.Join(",", world.Players
+                    .Where(p => p.IsWinner)
+                    .Select(p => p.Id))
+            });
         }
 
         world.Finish();

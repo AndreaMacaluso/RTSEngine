@@ -298,4 +298,87 @@ public class WorldQueriesTests
         WorldQueries.EnsureSpawnPoint(world, building);
         Assert.Equal(result, building.Production.SpawnPoint);
     }
+
+    // ------------------------------------------------------------------
+    // ReadTile — the per-tile presentation read
+    // ------------------------------------------------------------------
+
+    [Fact]
+    [Trait("Category", "Queries")]
+    public void ReadTile_ShouldSplitAliveUnit_FromCorpse()
+    {
+        var world = TestWorldFactory.CreateWorldWithTwoPlayers();
+        var player = world.GetPlayerById(1)!;
+
+        var alive = UnitFactory.Create(
+            TestDefinitionFactory.CreateVillager(), 1, new GridPosition(2, 2));
+        var dead = UnitFactory.Create(
+            TestDefinitionFactory.CreateVillager(), 1, new GridPosition(2, 2));
+
+        world.Entities.Add(alive, player);
+        world.Entities.Add(dead, player);
+
+        dead.Health.CurrentHealth = dead.Health.MaxHealth;
+        dead.Health.TakeDamage(dead.Health.CurrentHealth);
+        world.Entities.EnsureSpatialIndex(forceRebuild: true);
+
+        var read = WorldQueries.ReadTile(world, 2, 2);
+
+        // Alive wins the unit slot; the corpse stays reachable for the
+        // decay mark instead of vanishing from the view.
+        Assert.Same(alive, read.Unit);
+        Assert.Same(dead, read.DeadUnit);
+    }
+
+    [Fact]
+    [Trait("Category", "Queries")]
+    public void ReadTile_ShouldExposeUnfinishedBuilding_AcrossFootprint()
+    {
+        var world = TestWorldFactory.CreateWorldWithTwoPlayers();
+        var player = world.GetPlayerById(1)!;
+
+        var building = BuildingFactory.Create(
+            TestDefinitionFactory.CreateHouse(), 1, new GridPosition(5, 5));
+        building.IsCompleted = false;
+        building.Health.CurrentHealth = building.Health.MaxHealth;
+        world.Entities.Add(building, player);
+
+        var origin = WorldQueries.ReadTile(world, 5, 5);
+        var edge = WorldQueries.ReadTile(world, 6, 5);
+
+        Assert.Same(building, origin.Building);
+        Assert.Same(building, edge.Building);
+
+        // The construction site is readable but still walkable.
+        Assert.False(WorldQueries.IsTileBlocked(world, 6, 5));
+    }
+
+    [Fact]
+    [Trait("Category", "Queries")]
+    public void ReadTile_ShouldExposeDepletedResource()
+    {
+        var world = TestWorldFactory.CreateWorld();
+
+        var tree = new Tree(new GridPosition(4, 4)) { Amount = 0 };
+        world.Entities.Add(tree);
+
+        var read = WorldQueries.ReadTile(world, 4, 4);
+
+        Assert.Same(tree, read.Resource);
+    }
+
+    [Fact]
+    [Trait("Category", "Queries")]
+    public void ReadTile_ShouldBeEmpty_OnBareTerrain()
+    {
+        var world = TestWorldFactory.CreateWorld();
+
+        var read = WorldQueries.ReadTile(world, 7, 7);
+
+        Assert.Null(read.Unit);
+        Assert.Null(read.DeadUnit);
+        Assert.Null(read.Building);
+        Assert.Null(read.DeadBuilding);
+        Assert.Null(read.Resource);
+    }
 }

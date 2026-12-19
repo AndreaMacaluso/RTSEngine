@@ -210,6 +210,45 @@ public static class WorldQueries
             .ToList();
     }
 
+    /// <summary>
+    /// Everything a renderer or a picker needs about one tile, in a single
+    /// O(1) lookup. The simulation getters (Spatial.Get*At) only ever
+    /// return alive, non-depleted entities; this view adds what presentation
+    /// needs — corpses in decay, construction-site footprints, depleted
+    /// nodes — without any of it ever blocking movement or gameplay.
+    /// </summary>
+    public readonly record struct TileRead(
+        Unit? Unit,
+        Unit? DeadUnit,
+        Building? Building,
+        Building? DeadBuilding,
+        ResourceNode? Resource);
+
+    /// <summary>
+    /// The per-tile read for renderers, pickers and minimaps: fog first
+    /// (view.IsVisible), then this, then terrain. Never scan
+    /// world.Entities inside a tile loop — that is
+    /// O(width x height x entities) per frame; this is O(1) per tile.
+    /// Projectiles are not spatially indexed: bucket them once per frame
+    /// with FixedPoint.ToGrid() if you draw tile-by-tile.
+    /// </summary>
+    public static TileRead ReadTile(GameWorld world, int x, int y)
+    {
+        var spatial = world.Entities.Spatial;
+
+        var aliveUnits = spatial.GetUnitsAt(x, y);
+        var deadUnits = spatial.GetDeadUnitsAt(x, y);
+
+        return new TileRead(
+            Unit: aliveUnits.Count > 0 ? aliveUnits[0] : null,
+            DeadUnit: deadUnits.Count > 0 ? deadUnits[0] : null,
+            Building: spatial.GetBuildingAt(x, y)
+                ?? spatial.GetUnfinishedBuildingAt(x, y),
+            DeadBuilding: spatial.GetDeadBuildingAt(x, y),
+            Resource: spatial.GetResourceAt(x, y)
+                ?? spatial.GetDepletedResourceAt(x, y));
+    }
+
     public static bool IsBuildingAt(GameWorld world, int x, int y)
     {
         return world.Entities.Spatial.IsBuildingAt(x, y);

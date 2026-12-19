@@ -37,6 +37,21 @@ public readonly struct FixedPoint : IEquatable<FixedPoint>, IComparable<FixedPoi
 
     public float ToFloat() => (float)Raw / Scale;
 
+    /// <summary>
+    /// The grid tile this value falls into — the inverse of FromGrid.
+    /// Floors (does not truncate), so values just below a boundary map to
+    /// the lower tile and negatives round the same way as positives.
+    /// </summary>
+    public int ToGrid()
+    {
+        int tile = Raw / Scale;
+
+        // Integer division truncates toward zero: nudge negatives down.
+        return Raw < 0 && tile * Scale != Raw
+            ? tile - 1
+            : tile;
+    }
+
     public static FixedPoint operator +(FixedPoint a, FixedPoint b) => new(a.Raw + b.Raw);
 
     public static FixedPoint operator -(FixedPoint a, FixedPoint b) => new(a.Raw - b.Raw);

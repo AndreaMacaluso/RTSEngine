@@ -26,11 +26,13 @@ public static class ConsoleRenderer
     {
         Console.WriteLine();
 
+        var projectilesByTile = BucketProjectiles(world);
+
         for (int y = 0; y < world.Map.Height; y++)
         {
             for (int x = 0; x < world.Map.Width; x++)
             {
-                RenderTile(world, x, y, mode, playerId);
+                RenderTile(world, x, y, mode, playerId, projectilesByTile);
             }
 
             Console.WriteLine();
@@ -39,12 +41,39 @@ public static class ConsoleRenderer
         Console.ResetColor();
     }
 
+    // One pass over the projectile list per frame instead of scanning it
+    // for every tile. First projectile on a tile wins, matching the old
+    // per-tile search. Projectiles are not in the spatial index, so their
+    // tile comes from the deterministic FixedPoint conversion.
+    private static Dictionary<GridPosition, Projectile> BucketProjectiles(
+        GameWorld world)
+    {
+        var byTile = new Dictionary<GridPosition, Projectile>();
+
+        foreach (var projectile in world.Projectiles.All)
+        {
+            if (!projectile.IsActive)
+            {
+                continue;
+            }
+
+            var tile = new GridPosition(
+                projectile.X.ToGrid(),
+                projectile.Y.ToGrid());
+
+            byTile.TryAdd(tile, projectile);
+        }
+
+        return byTile;
+    }
+
     private static void RenderTile(
         GameWorld world,
         int x,
         int y,
         RenderMode mode,
-        int? playerId)
+        int? playerId,
+        IReadOnlyDictionary<GridPosition, Projectile> projectilesByTile)
     {
         var position = new GridPosition(x, y);
         var visibility = playerId is int viewer
@@ -65,8 +94,9 @@ public static class ConsoleRenderer
 
         var tile = world.Map.GetTile(x, y);
 
-        var unit = world.Entities.Units
-            .FirstOrDefault(entity => entity.Position == position);
+        var read = WorldQueries.ReadTile(world, x, y);
+
+        var unit = read.Unit ?? read.DeadUnit;
 
         if (unit != null && (unit.OwnerId == playerId || !dimmed))
         {
@@ -75,8 +105,7 @@ public static class ConsoleRenderer
             return;
         }
 
-        var building = world.Entities.Buildings
-            .FirstOrDefault(entity => BuildingQueries.OccupiesTile(entity, position));
+        var building = read.Building ?? read.DeadBuilding;
 
         if (building != null
             && (building.OwnerId == playerId
@@ -88,12 +117,7 @@ public static class ConsoleRenderer
             return;
         }
 
-        var resource = world.Entities.Resources
-            .FirstOrDefault(r =>
-                r.Position.X == x &&
-                r.Position.Y == y);
-
-        if (resource != null)
+        if (read.Resource is { } resource)
         {
             RenderResource(resource);
 
@@ -110,13 +134,8 @@ public static class ConsoleRenderer
             return;
         }
 
-        var projectile = world.Projectiles.All
-            .FirstOrDefault(p =>
-                p.IsActive &&
-                p.X.Raw / 1000 == x &&
-                p.Y.Raw / 1000 == y);
-
-        if (projectile != null && !dimmed)
+        if (projectilesByTile.TryGetValue(position, out var projectile)
+            && !dimmed)
         {
             RenderProjectile(projectile);
 

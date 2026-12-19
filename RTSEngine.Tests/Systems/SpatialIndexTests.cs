@@ -311,6 +311,89 @@ public class SpatialIndexTests
         Assert.False(WorldQueries.IsTileBlocked(world, 3, 3));
     }
 
+    [Fact]
+    public void GetDepletedResourceAt_ShouldReturnDepleted_NotAlive()
+    {
+        var tree = new Tree(new GridPosition(4, 4));
+        tree.Amount = 0;
+
+        _spatial.Rebuild([], [], [tree]);
+
+        Assert.Null(_spatial.GetResourceAt(4, 4));
+        Assert.Same(tree, _spatial.GetDepletedResourceAt(4, 4));
+    }
+
+    [Fact]
+    public void GetDeadUnitsAt_ShouldReturnDead_NotAlive()
+    {
+        var alive = CreateUnit(1, new GridPosition(1, 1));
+        var dead = CreateUnit(1, new GridPosition(1, 1));
+        dead.Health.CurrentHealth = dead.Health.MaxHealth;
+        dead.Health.TakeDamage(dead.Health.CurrentHealth);
+
+        _spatial.Rebuild([alive, dead], [], []);
+
+        Assert.Single(_spatial.GetUnitsAt(1, 1));
+        Assert.Single(_spatial.GetDeadUnitsAt(1, 1));
+        Assert.Same(dead, _spatial.GetDeadUnitsAt(1, 1)[0]);
+    }
+
+    [Fact]
+    public void GetDeadBuildingAt_ShouldCoverFootprint_WithoutBlocking()
+    {
+        var building = CreateBuilding(1, new GridPosition(5, 5), width: 2, height: 2);
+        building.Health.TakeDamage(building.Health.MaxHealth);
+
+        _spatial.Rebuild([], [building], []);
+
+        Assert.Same(building, _spatial.GetDeadBuildingAt(5, 5));
+        Assert.Same(building, _spatial.GetDeadBuildingAt(6, 6));
+
+        // Corpses are presentation only: never blocked, never "the building".
+        Assert.False(_spatial.IsBuildingAt(5, 5));
+        Assert.Null(_spatial.GetBuildingAt(5, 5));
+    }
+
+    [Fact]
+    public void GetUnfinishedBuildingAt_ShouldCoverFootprint_WithoutBlocking()
+    {
+        var definition = new BuildingDefinition
+        {
+            Id = "house",
+            Name = "House",
+            Width = 2,
+            Height = 2,
+            MaxHealth = 100
+        };
+        var building = BuildingFactory.Create(definition, 1, new GridPosition(3, 3));
+        building.Health.CurrentHealth = definition.MaxHealth;
+
+        _spatial.Rebuild([], [building], []);
+
+        // Origin stays reachable through the alive getter (existing
+        // behavior); the whole footprint is presentation-readable.
+        Assert.Same(building, _spatial.GetBuildingAt(3, 3));
+        Assert.Same(building, _spatial.GetUnfinishedBuildingAt(3, 3));
+        Assert.Same(building, _spatial.GetUnfinishedBuildingAt(4, 4));
+
+        // ...but it still does not block.
+        Assert.False(_spatial.IsBuildingAt(4, 4));
+    }
+
+    [Fact]
+    public void Rebuild_ShouldClearPresentationData()
+    {
+        var dead = CreateUnit(1, new GridPosition(1, 1));
+        dead.Health.CurrentHealth = dead.Health.MaxHealth;
+        dead.Health.TakeDamage(dead.Health.CurrentHealth);
+
+        _spatial.Rebuild([dead], [], []);
+        Assert.Single(_spatial.GetDeadUnitsAt(1, 1));
+
+        _spatial.Rebuild([], [], []);
+        Assert.Empty(_spatial.GetDeadUnitsAt(1, 1));
+    }
+
     private static Unit CreateUnit(int ownerId, GridPosition position)
     {
         var def = new UnitDefinition

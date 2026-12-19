@@ -58,4 +58,37 @@ public static class EconomyActions
                 cost.Amount);
         }
     }
+
+
+    // Sanctioned way to give resources (starting conditions, scenario
+    // bonuses, debug commands). Non-positive amounts are ignored: a
+    // negative grant would silently subtract.
+    public static void Grant(
+        Player player,
+        IEnumerable<ResourceCost> costs)
+    {
+        foreach(var cost in costs)
+        {
+            Grant(
+                player,
+                cost.Type,
+                cost.Amount);
+        }
+    }
+
+
+    public static void Grant(
+        Player player,
+        ResourceType type,
+        int amount)
+    {
+        if(amount <= 0)
+        {
+            return;
+        }
+
+        player.Economy.Add(
+            type,
+            amount);
+    }
 }

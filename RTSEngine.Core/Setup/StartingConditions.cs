@@ -161,9 +161,9 @@ public static class StartingConditions
 
     private static void GrantStartingResources(Player player)
     {
-        player.Economy.Add(ResourceType.Wood, 200);
-        player.Economy.Add(ResourceType.Food, 200);
-        player.Economy.Add(ResourceType.Gold, 100);
-        player.Economy.Add(ResourceType.Stone, 100);
+        EconomyActions.Grant(player, ResourceType.Wood, 200);
+        EconomyActions.Grant(player, ResourceType.Food, 200);
+        EconomyActions.Grant(player, ResourceType.Gold, 100);
+        EconomyActions.Grant(player, ResourceType.Stone, 100);
     }
 }

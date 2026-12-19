@@ -65,4 +65,64 @@ public class EconomyActionsTests
         Assert.Equal(40, player.Economy.Get(ResourceType.Wood));
         Assert.Equal(10, player.Economy.Get(ResourceType.Gold));
     }
+
+    [Fact]
+    [Trait("Category", "Economy")]
+    public void Grant_ShouldAddSingleResource()
+    {
+        var player = new Player(1, "", 1, PlayerControllerType.Human);
+
+        EconomyActions.Grant(player, ResourceType.Wood, 200);
+
+        Assert.Equal(200, player.Economy.Get(ResourceType.Wood));
+    }
+
+    [Fact]
+    [Trait("Category", "Economy")]
+    public void Grant_ShouldAddAllCostsInList()
+    {
+        var player = new Player(1, "", 1, PlayerControllerType.Human);
+
+        var costs = new List<ResourceCost>
+        {
+            new(ResourceType.Wood, 200),
+            new(ResourceType.Food, 200),
+            new(ResourceType.Gold, 100),
+        };
+
+        EconomyActions.Grant(player, costs);
+
+        Assert.Equal(200, player.Economy.Get(ResourceType.Wood));
+        Assert.Equal(200, player.Economy.Get(ResourceType.Food));
+        Assert.Equal(100, player.Economy.Get(ResourceType.Gold));
+    }
+
+    [Theory]
+    [Trait("Category", "Economy")]
+    [InlineData(0)]
+    [InlineData(-50)]
+    public void Grant_ShouldIgnoreNonPositiveAmounts(int amount)
+    {
+        var player = new Player(1, "", 1, PlayerControllerType.Human);
+
+        player.Economy.Add(ResourceType.Wood, 100);
+
+        EconomyActions.Grant(player, ResourceType.Wood, amount);
+
+        // A negative grant must not silently subtract from the balance.
+        Assert.Equal(100, player.Economy.Get(ResourceType.Wood));
+    }
+
+    [Fact]
+    [Trait("Category", "Economy")]
+    public void Grant_ShouldAccumulateOnTopOfExistingBalance()
+    {
+        var player = new Player(1, "", 1, PlayerControllerType.Human);
+
+        player.Economy.Add(ResourceType.Wood, 100);
+
+        EconomyActions.Grant(player, ResourceType.Wood, 200);
+
+        Assert.Equal(300, player.Economy.Get(ResourceType.Wood));
+    }
 }

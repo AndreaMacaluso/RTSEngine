@@ -1,17 +1,22 @@
 # Changelog — RTSEngine
 
 Notable changes to the engine repository. Baseline: `main` → engine releases.
-Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: SemVer —
-under 0.x breaking changes may land in minors but are always logged here;
-tier definitions live in `Docs/api/API_STABILITY.md`.
+Format: [Keep a Changelog](https://keepachangelog.com/). Versioning: SemVer,
+strict from `v1.0.0` — breaking changes require a major bump, additive changes
+a minor, fixes a patch; everything is logged here. Tier definitions live in
+`plans/api/API_STABILITY.md`.
 
 **Version source of truth:** the Unity submodule pin; tags map the pinned
 commit to `MAJOR.MINOR.PATCH` (`git describe` inside the submodule reports it).
 
-## [Unreleased] — becomes `v0.1.0` at freeze
+## [Unreleased] — becomes `v1.0.0` at freeze
 
 ### Added
 
+- **`EngineInfo.Version`** — runtime-readable engine version (compile-time
+  constant in Core), mirrored by the root `VERSION` file; both bump in the
+  same commit the release tag points at. Versioning scheme: SemVer, strict
+  from `v1.0.0`.
 - **`CommandIssuer` / `CommandIssueResult`** — sanctioned entry for
   player-issued commands: stamps the player id, deep-copies unit lists,
   validates through `CommandSystem.ValidateCommand`, enqueues, and returns a
@@ -57,7 +62,7 @@ commit to `MAJOR.MINOR.PATCH` (`git describe` inside the submodule reports it).
 
 ### Breaking
 
-Migration notes: `Docs/api/API_STABILITY.md` §8.
+Migration notes: `plans/api/API_STABILITY.md` §8.
 
 - **30+ types demoted to `internal`** — external .NET consumers lose access;
   the Unity bridge (source-compiled) and tests (`InternalsVisibleTo`) are

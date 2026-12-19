@@ -52,8 +52,7 @@ public static class ConstructionActions
     {
         if (unit.Build.BuildingId is not int buildingId)
         {
-            // TODO: verify — returning true here signals "construction complete"
-            // when no building is assigned. Should be false.
+            // No building assigned: nothing was ever under construction.
             return false;
         }
 

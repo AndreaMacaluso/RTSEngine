@@ -48,16 +48,32 @@ public static class ProductionActions
         {
             return;
         }
-        //@ToDo if spawn point does not exist the produced unit is lost
-        SpawnUnit(
+
+        if (!SpawnUnit(
             context,
             building,
-            task);
+            task))
+        {
+            // Spawn tile unavailable (fully blocked): hold the task -
+            // production retries next tick instead of silently dropping
+            // the paid unit. The population reservation was released, so
+            // the slot returns to the pool while we wait.
+            DebugSession.Log.Warning(
+                "Production held: no free spawn tile",
+                [
+                    ("BuildingId", building.Id),
+                    ("ProductId", task.ProductId)
+                ]);
+            return;
+        }
 
         building.Production.RemoveCurrent();
     }
 
-    private static void SpawnUnit(
+    // Returns true when the task is settled (unit spawned, or permanently
+    // abandoned with the reservation released); false when the task must be
+    // held for a retry.
+    private static bool SpawnUnit(
         RuntimeContext context,
         Building building,
         ProductionTask task)
@@ -72,7 +88,7 @@ public static class ProductionActions
         if (spawnPosition is null)
         {
             ReleaseTaskPopulation(context, building, task);
-            return;
+            return false;
         }
 
         var world = context.World;
@@ -91,7 +107,7 @@ public static class ProductionActions
             else
             {
                 ReleaseTaskPopulation(context, building, task);
-                return;
+                return false;
             }
         }
         
@@ -103,9 +119,10 @@ public static class ProductionActions
         var unitPlayer = world.GetPlayerById(building.OwnerId) as Player;
         if (unitPlayer is null)
         {
-            // The unit never entered the world: give the population slot back.
+            // The unit never entered the world: give the population slot
+            // back and drop the task (an ownerless building never spawns).
             ReleaseTaskPopulation(context, building, task);
-            return;
+            return true;
         }
 
         world.Entities.Add(unit, unitPlayer);
@@ -136,6 +153,7 @@ public static class ProductionActions
         }
 
         CompleteUnitSpawned(context, building, task);
+        return true;
     }
 
     private static bool TrainUnit(

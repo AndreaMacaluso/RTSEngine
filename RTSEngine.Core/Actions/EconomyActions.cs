@@ -25,7 +25,7 @@ public static class EconomyActions
     }
 
 
-    public static bool TryPay(
+    internal static bool TryPay(
         Player player,
         IEnumerable<ResourceCost> costs)
     {
@@ -47,7 +47,7 @@ public static class EconomyActions
     }
 
 
-    public static void Refund(
+    internal static void Refund(
         Player player,
         IEnumerable<ResourceCost> costs)
     {

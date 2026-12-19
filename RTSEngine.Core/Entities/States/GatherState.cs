@@ -4,16 +4,16 @@ using RTSEngine.Core.Entities.Definitions;
 namespace RTSEngine.Core.Entities.States;
 public class GatherState
 {
-    public int CurrentLoad { get; set; }
+    public int CurrentLoad { get; internal set; }
 
-    public int Capacity { get; set; }
+    public int Capacity { get; internal set; }
 
-    public int? TargetResourceId { get; set; }
+    public int? TargetResourceId { get; internal set; }
 
-    public ResourceType? CarriedResource { get; set; }
-    public GatherPhase Phase { get; set; }
-    public GridPosition? DepositPosition { get; set; }
-    public int WaitingForDepositTicks { get; set; }
+    public ResourceType? CarriedResource { get; internal set; }
+    public GatherPhase Phase { get; internal set; }
+    public GridPosition? DepositPosition { get; internal set; }
+    public int WaitingForDepositTicks { get; internal set; }
     public bool IsFull => CurrentLoad >= Capacity;
 
     public bool IsEmpty => CurrentLoad == 0;
@@ -24,7 +24,7 @@ public class GatherState
         Capacity = definition.GatherCapacity;
     }
 
-    public int AddLoad(int amount)
+    internal int AddLoad(int amount)
     {
         int collected = 0;
         if(!IsFull)
@@ -39,7 +39,7 @@ public class GatherState
     }
 
     //this reset only the inventory not the resource type(needed to redirect the villager)
-    public void ClearInventory()
+    internal void ClearInventory()
     {
         CurrentLoad = 0;
         WaitingForDepositTicks = 0;

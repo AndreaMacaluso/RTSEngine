@@ -57,12 +57,12 @@ public class GameWorld
         CurrentTick = 0;
     }
 
-    public void AdvanceTick()
+    internal void AdvanceTick()
     {
         CurrentTick++;
     }
 
-    public void AddPlayer(Player player)
+    internal void AddPlayer(Player player)
     {
         _players.Add(player);
         Fog.OnPlayerAdded(player.Id);
@@ -78,7 +78,7 @@ public class GameWorld
         State = WorldState.Running;
     }
 
-    public void Finish()
+    internal void Finish()
     {
         State = WorldState.Finished;
     }

@@ -358,7 +358,7 @@ public static class WorldQueries
     /// Writes the resolved spawn point (the sanctioned writer).
     /// A null result means "no opinion" - the current point is left untouched.
     /// </summary>
-    public static void EnsureSpawnPoint(
+    internal static void EnsureSpawnPoint(
         GameWorld world,
         Building building)
     {

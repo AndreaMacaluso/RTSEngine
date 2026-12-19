@@ -12,7 +12,10 @@ public sealed class EconomyState
     }
 
 
-    public void Add(
+    // Internal primitive: the only sanctioned consumer-facing grant is
+    // EconomyActions.Grant; TryPay/Refund/Spend drive the simulation
+    // from inside Core. No consumer mutates the economy directly.
+    internal void Add(
         ResourceType type,
         int amount)
     {
@@ -28,7 +31,7 @@ public sealed class EconomyState
     }
 
 
-    public void Spend(
+    internal void Spend(
         ResourceType type,
         int amount)
     {

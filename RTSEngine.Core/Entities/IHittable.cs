@@ -3,7 +3,7 @@ using RTSEngine.Core.Entities.States;
 
 namespace RTSEngine.Core.Entities;
 
-public interface IHittable
+internal interface IHittable
 {
     int Id { get; }
     int OwnerId { get; }

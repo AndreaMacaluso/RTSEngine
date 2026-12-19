@@ -12,7 +12,11 @@ public sealed class Building : Entity, IHittable
     public HealthComponent Health { get; }
     public CombatState Combat { get; }
     public bool IsDead => IsCompleted && Health.IsDead;
-    public void TakeDamage(int amount) => Health.TakeDamage(amount);
+    internal void TakeDamage(int amount) => Health.TakeDamage(amount);
+
+    // Explicit: the interface is engine-internal, so the implementation
+    // must not open a public damage entry point on the entity.
+    void IHittable.TakeDamage(int amount) => Health.TakeDamage(amount);
     // Setters internal - Core mutates via ConstructionActions /
     // BuildingFactory.CreateCompleted (setup); tests covered by IVT.
     public int ConstructionProgress { get; internal set; }

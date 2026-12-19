@@ -69,17 +69,17 @@ public class RuntimeEntities
         return _spatial;
     }
 
-    public int GenerateEntityId()
+    internal int GenerateEntityId()
     {
         return _idGenerator.Next();
     }
 
-    public void MarkSpatialDirty()
+    internal void MarkSpatialDirty()
     {
         _spatialDirty = true;
     }
 
-    public void Add(Unit unit, Player player)
+    internal void Add(Unit unit, Player player)
     {
         unit.Id = GenerateEntityId();
         InsertSorted(_units, unit);
@@ -87,7 +87,7 @@ public class RuntimeEntities
         _spatialDirty = true;
     }
 
-    public void Add(Building building, Player player)
+    internal void Add(Building building, Player player)
     {
         building.Id = GenerateEntityId();
         InsertSorted(_buildings, building);
@@ -95,14 +95,14 @@ public class RuntimeEntities
         _spatialDirty = true;
     }
 
-    public void Add(ResourceNode resource)
+    internal void Add(ResourceNode resource)
     {
         resource.Id = GenerateEntityId();
         InsertSorted(_resources, resource);
         _spatialDirty = true;
     }
 
-    public void Remove(Unit unit, Player player)
+    internal void Remove(Unit unit, Player player)
     {
         int index = BinarySearchById(_units, unit.Id);
         if (index >= 0) _units.RemoveAt(index);
@@ -110,7 +110,7 @@ public class RuntimeEntities
         _spatialDirty = true;
     }
 
-    public void Remove(Building building, Player player)
+    internal void Remove(Building building, Player player)
     {
         int index = BinarySearchById(_buildings, building.Id);
         if (index >= 0) _buildings.RemoveAt(index);
@@ -118,7 +118,7 @@ public class RuntimeEntities
         _spatialDirty = true;
     }
 
-    public void Remove(ResourceNode resource)
+    internal void Remove(ResourceNode resource)
     {
         int index = BinarySearchById(_resources, resource.Id);
         if (index >= 0) _resources.RemoveAt(index);

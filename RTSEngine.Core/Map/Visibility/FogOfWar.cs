@@ -69,7 +69,7 @@ public sealed class FogOfWar
     /// Tiles already TileVisibility.Visible are skipped: writing them here
     /// would desync the incremental visible index.
     /// </summary>
-    public void Reveal(int playerId, GridPosition center, int range)
+    internal void Reveal(int playerId, GridPosition center, int range)
     {
         if (!IsEnabled)
             return;

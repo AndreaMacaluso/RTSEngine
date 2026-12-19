@@ -9,13 +9,13 @@ public class ProjectileState
 
     public IReadOnlyList<Projectile> All => _projectiles;
 
-    public int NextId() => _nextProjectileId++;
+    internal int NextId() => _nextProjectileId++;
 
-    public void Add(Projectile projectile) => _projectiles.Add(projectile);
+    internal void Add(Projectile projectile) => _projectiles.Add(projectile);
 
-    public void RemoveAt(int index) => _projectiles.RemoveAt(index);
+    internal void RemoveAt(int index) => _projectiles.RemoveAt(index);
 
-    public void Clear()
+    internal void Clear()
     {
         _projectiles.Clear();
         _nextProjectileId = 1;

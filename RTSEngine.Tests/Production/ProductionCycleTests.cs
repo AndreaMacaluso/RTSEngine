@@ -197,6 +197,39 @@ public class ProductionCycleTests
         // Leak fix b: spawn failure gives the population slot back.
         Assert.Equal(0, player.Population.Reserved);
         Assert.Empty(world.Entities.Units);
-        Assert.Null(building.Production.Current);
+        // The paid unit is never silently lost: the completed task is held
+        // so production retries on the next tick.
+        Assert.NotNull(building.Production.Current);
+        Assert.True(building.Production.Current!.Completed);
+    }
+
+    [Fact]
+    [Trait("Category", "Production")]
+    public void SpawnFailure_HoldsTask_RetriesWhenTileFrees()
+    {
+        // Same all-water trap as above, but the spawn tile becomes walkable
+        // afterwards: the held task must then spawn the unit.
+        var world = TestWorldFactory.CreateWorldWithTwoPlayers(TileType.Water);
+        var context = CreateContext(world);
+        var building = AddTownCenter(context);
+        var player = world.GetPlayerById(1)!;
+        PopulationActions.IncreaseCap(player, 5);
+
+        building.Production.SpawnPoint = new GridPosition(9, 9);
+        building.Production.Add(new ProductionTask("villager", 1));
+
+        ProductionActions.ProduceOneTick(context, building);
+
+        Assert.NotNull(building.Production.Current);   // held, not dropped
+        Assert.Empty(world.Entities.Units);
+
+        world.Map.SetTile(9, 9, new Tile { TerrainType = TileType.Grass });
+
+        ProductionActions.ProduceOneTick(context, building);
+
+        Assert.Null(building.Production.Current);      // settled this time
+        Assert.Single(world.Entities.Units);
+        Assert.Equal(1, player.Population.Current);
+        Assert.Equal(0, player.Population.Reserved);
     }
 }

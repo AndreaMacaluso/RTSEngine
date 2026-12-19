@@ -11,7 +11,11 @@ public sealed class Unit : Entity, IHittable
     public HealthComponent Health { get; }
     public CombatState Combat { get; }
     public bool IsDead => Health.IsDead;
-    public void TakeDamage(int amount) => Health.TakeDamage(amount);
+    internal void TakeDamage(int amount) => Health.TakeDamage(amount);
+
+    // Explicit: the interface is engine-internal, so the implementation
+    // must not open a public damage entry point on the entity.
+    void IHittable.TakeDamage(int amount) => Health.TakeDamage(amount);
     public MovementState Movement { get; }
     public GatherState Gather { get; }
     public BuildState Build { get; }

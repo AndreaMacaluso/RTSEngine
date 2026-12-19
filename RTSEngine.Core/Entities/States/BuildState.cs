@@ -4,9 +4,9 @@ namespace RTSEngine.Core.Entities.States;
 
 public class BuildState
 {
-    public int? BuildingId { get; set; }
+    public int? BuildingId { get; internal set; }
 
-    public BuildPhase Phase { get; set; }
+    public BuildPhase Phase { get; internal set; }
 
     public bool IsBuilding => Phase != BuildPhase.None;
 

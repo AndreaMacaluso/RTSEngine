@@ -14,7 +14,7 @@ public class HealthComponent
         CurrentHealth = startHealth;
     }
 
-    public void TakeDamage(int amount)
+    internal void TakeDamage(int amount)
     {
         if (amount <= 0) return;
         CurrentHealth -= amount;

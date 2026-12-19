@@ -12,14 +12,14 @@ public static class PopulationActions
             player.Population.Current + player.Population.Reserved + amount <= player.Population.Capacity;
     }
 
-    public static void AddPopulation(
+    internal static void AddPopulation(
         Player player,
         int amount)
     {
         player.Population.Current += amount;
     }
 
-    public static bool TryReservePopulation(
+    internal static bool TryReservePopulation(
         Player player,
         int amount)
     {
@@ -32,7 +32,7 @@ public static class PopulationActions
         return true;
     }
 
-    public static void CompleteReservedPopulation(
+    internal static void CompleteReservedPopulation(
         Player player,
         int amount)
     {
@@ -46,7 +46,7 @@ public static class PopulationActions
         player.Population.Current += amount;
     }
 
-    public static void ReleaseReservedPopulation(
+    internal static void ReleaseReservedPopulation(
         Player player,
         int amount)
     {
@@ -59,14 +59,14 @@ public static class PopulationActions
         player.Population.Reserved -= amount;
     }
 
-    public static void RemovePopulation(
+    internal static void RemovePopulation(
         Player player,
         int amount)
     {
         player.Population.Current = Math.Max(0, player.Population.Current - amount);
     }
 
-    public static void IncreaseCap(
+    internal static void IncreaseCap(
         Player player,
         int amount,
         int maxCapacity = int.MaxValue)
@@ -76,7 +76,7 @@ public static class PopulationActions
             maxCapacity);
     }
 
-    public static void DecreaseCap(
+    internal static void DecreaseCap(
         Player player,
         int amount)
     {

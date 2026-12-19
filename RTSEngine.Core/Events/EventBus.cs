@@ -39,12 +39,12 @@ public sealed class EventBus
         }
     }
 
-    public void Publish(GameEvent gameEvent)
+    internal void Publish(GameEvent gameEvent)
     {
         _pending.Enqueue(gameEvent);
     }
 
-    public void Flush()
+    internal void Flush()
     {
         if (_pending.Count == 0)
         {

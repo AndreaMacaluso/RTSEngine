@@ -4,7 +4,7 @@ namespace RTSEngine.Core.Players;
 public sealed class Player
 {
     public int Id { get; }
-    public string Name { get; set; } = "";
+    public string Name { get; internal set; } = "";
     /// <summary>Palette slot 1-8. Core owns the id space only; each consumer
     /// owns the actual palette (console colors, Unity colors, ...).</summary>
     public int ColorId { get; }

@@ -2,9 +2,9 @@ using RTSEngine.Core.Map.Runtime;
 namespace RTSEngine.Core.Entities.Resources;
 public abstract class ResourceNode : Entity
 {
-    public int Amount { get; set; }
+    public int Amount { get; internal set; }
 
-    public ResourceType ResourceType { get; set; }
+    public ResourceType ResourceType { get; internal set; }
 
     public bool IsDepleted => Amount <= 0;
 
@@ -20,7 +20,7 @@ public abstract class ResourceNode : Entity
         ResourceType = resourceType;
     }
 
-    public void Gather(int amount)
+    internal void Gather(int amount)
     {
         Amount -= amount;
 

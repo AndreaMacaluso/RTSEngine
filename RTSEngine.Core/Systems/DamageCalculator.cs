@@ -5,7 +5,7 @@ using RTSEngine.Core.Entities;
 
 namespace RTSEngine.Core.Systems;
 
-public static class DamageCalculator
+internal static class DamageCalculator
 {
     public static int CalculateDamage(CombatState attacker, IHittable target)
     {

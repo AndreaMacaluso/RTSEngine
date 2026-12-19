@@ -15,6 +15,4 @@ public sealed class GameSettings
     // must agree on it, so it is match config. Default 10 (was the dead
     // EngineSettings.TickRate = 16; Unity already ran at 10).
     public int TickRate { get; set; } = 10;
-    //@ToDo ScoreTarget should be read from trigger definition, not settings
-    //public int ScoreTarget { get; set; } = 1000;
 }

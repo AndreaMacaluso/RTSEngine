@@ -6,23 +6,23 @@ namespace RTSEngine.Core.Entities.States;
 
 public class CombatState
 {
-    public CombatPhase Phase { get; set; }
-    public int? TargetEntityId { get; set; }
-    public int CooldownTicks { get; set; }
+    public CombatPhase Phase { get; internal set; }
+    public int? TargetEntityId { get; internal set; }
+    public int CooldownTicks { get; internal set; }
 
-    public int MeleeAttack { get; set; }
-    public int RangedAttack { get; set; }
-    public int AttackRange { get; set; }
-    public int AttackCooldownTicks { get; set; }
-    public int MeleeArmor { get; set; }
-    public int RangedArmor { get; set; }
-    public EntityCategory? BonusVs { get; set; }
-    public int BonusDamage { get; set; }
-    public GridPosition? TargetGroundPosition { get; set; }
+    public int MeleeAttack { get; internal set; }
+    public int RangedAttack { get; internal set; }
+    public int AttackRange { get; internal set; }
+    public int AttackCooldownTicks { get; internal set; }
+    public int MeleeArmor { get; internal set; }
+    public int RangedArmor { get; internal set; }
+    public EntityCategory? BonusVs { get; internal set; }
+    public int BonusDamage { get; internal set; }
+    public GridPosition? TargetGroundPosition { get; internal set; }
 
     // Player order (attack-move / guard) kept across an engagement; persisted in the save.
-    public CombatPhase? ResumePhase { get; set; }
-    public GridPosition? ResumeDestination { get; set; }
+    public CombatPhase? ResumePhase { get; internal set; }
+    public GridPosition? ResumeDestination { get; internal set; }
 
     public bool IsOnCooldown => CooldownTicks > 0;
     public bool IsRanged => AttackRange > 1;
@@ -55,7 +55,7 @@ public class CombatState
         return isRangedAttack ? RangedAttack : MeleeAttack;
     }
 
-    public void TickCooldown()
+    internal void TickCooldown()
     {
         if (CooldownTicks > 0)
         {
@@ -63,12 +63,12 @@ public class CombatState
         }
     }
 
-    public void ResetCooldown()
+    internal void ResetCooldown()
     {
         CooldownTicks = AttackCooldownTicks;
     }
 
-    public void Clear()
+    internal void Clear()
     {
         Phase = CombatPhase.Idle;
         TargetEntityId = null;

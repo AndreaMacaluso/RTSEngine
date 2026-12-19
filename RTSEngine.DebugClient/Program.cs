@@ -36,7 +36,8 @@ class Program
         // created - TriggerLoader/MissionLoader log during bootstrap and the
         // default logger has no sinks, so that output used to be dropped.
         var logger = new Logger(engineSettings.DebugMode);
-        logger.AddSink(new FileLogSink(logPath));
+        using var sink = new FileLogSink(logPath);
+        logger.AddSink(sink);
         DebugSession.Initialize(logger);
 
         // SimulationBootstrap is gone - MatchBuilder builds the match
@@ -56,8 +57,6 @@ class Program
             .Build();
 
         var context = runner.Context;
-
-        //var runner = new MatchBuilder(MatchPresets.RandomMapConquest)...;
 
         context.Events.Subscribe(gameEvent =>
         {

@@ -68,6 +68,14 @@ public static class SimulationHost
 
         var key = Console.ReadKey(true);
 
+        // Match over: only Escape quits - orders and pause keys are dead
+        // (a finished world must not accept new input).
+        if (context.World.State == WorldState.Finished
+            && key.Key != ConsoleKey.Escape)
+        {
+            return true;
+        }
+
         switch (key.Key)
         {
             case ConsoleKey.Spacebar:
@@ -197,6 +205,6 @@ public static class SimulationHost
 
         ConsoleRenderer.Render(
             world,
-            RenderMode.Minimal);
+            RenderMode.Extended);
     }
 }

@@ -1,5 +1,5 @@
 # RTSEngine
-Tick-based deterministic RTS engine in C# designed for replayability, AI simulation and future Unity integration.
+Tick-based deterministic RTS engine in C# designed for replayability, AI simulation and Unity integration.
 
 ## Design Goals
 
@@ -232,17 +232,34 @@ Build a deterministic, renderer-independent RTS simulation core.
 - [x] World queries tests
 - [x] Spatial index tests
 - [x] Symmetric map generator tests
+- [x] Match builder setup tests (MatchBuilderTests)
+- [x] Player tests (ColorId validation, controller projection)
+- [x] Trigger system tests
+- [x] Command validation tests
+- [x] Command issuer tests (CommandIssueResult)
+- [x] Command serializer tests (JSON round-trip)
+- [x] Production cycle tests (pay-on-process, population STALL)
+- [x] Game snapshot serialization tests
+- [x] Deterministic PRNG tests (golden vector)
+- [x] Fixed-point tests (FromGrid/ToGrid round-trip, floor semantics)
+- [x] Fixed-timestep host tests
+- [x] Engine version tests (constant == root VERSION file)
+- [x] Fog of war tests (state, projector, movement fog)
+- [x] Population action tests
+- [x] Building destruction tests
+- [x] Combat system tests
+- [x] Formation calculator tests
 
 ## Debug Client
 
-- [x] Simulation bootstrap
+- [x] MatchBuilder setup entry point (replaces the deleted SimulationBootstrap)
 - [x] Runtime simulation host
 - [x] World initialization pipeline
 - [x] Movement demonstration scenario
 - [x] AI player integration
 - [x] Scenario selection
 - [ ] Interactive unit selection
-- [ ] Runtime command issuing
+- [x] Runtime command issuing (CommandIssuer + DebugClient M/S/G keys)
 
 ---
 
@@ -292,8 +309,8 @@ Build a deterministic, renderer-independent RTS simulation core.
 - [x] Completion
 - [x] Rendering
 - [x] Multi-tile structures
-- [x] Cancel construction
-- [x] Building cancellation / refund
+- [x] Cancel construction (API exists: RemoveFoundation + Refund — no caller yet)
+- [x] Building cancellation / refund (same API, unreachable from a command today)
 - [ ] Multiple builders
 - [ ] Repair system
 - [ ] Drop-off buildings
@@ -308,7 +325,7 @@ Build a deterministic, renderer-independent RTS simulation core.
 - [x] End-to-end production cycle
 - [x] Resource payment validation
 - [x] Resource payment on production command
-- [x] Production cancellation / refund
+- [ ] Production cancellation / refund (deferred by decision — ProductionActionType has no Cancel)
 - [ ] Parallel build queue (multiple buildings)
 
 ### Combat
@@ -415,7 +432,7 @@ Build a deterministic, renderer-independent RTS simulation core.
 - [x] Colored debug visualization
 - [x] Runtime debug controls
 - [x] Debug visualization improvements
-- [ ] Unity integration layer
+- [x] Unity integration layer (bridge in the Unity repo source-compiles Core; re-integration pending)
 - [ ] GUI (non-console renderer)
 
 ---
@@ -502,7 +519,7 @@ Goal: complete core infrastructure before plugins.
 - [x] Event bus (publish/flush)
 - [x] Event types as typed enum (EventType)
 - [x] Event publishing from combat, cleanup, construction, production
-- [ ] Event consumers for game logic
+- [ ] Event consumers for game logic (partial: DebugClient subscribes; Unity GameOver → `MatchResults` pending)
 - [ ] Event history for replay
 
 ## Determinism
@@ -519,6 +536,26 @@ Goal: complete core infrastructure before plugins.
 - [x] Event bus flush without per-tick allocation
 - [x] Command validation (bounds, mode/target checks)
 
+
+---
+
+# API Stabilization — release `v1.0.0` (in progress)
+
+Goal: freeze the public surface so both consumers (DebugClient, Unity) build on a declared contract.
+
+> Full roadmap: `Docs/api/ROADMAP.md` · contract: `plans/api/API_STABILITY.md` · consumer guide: `API_REFERENCE.md`
+
+- [x] Surface classification into stability tiers (`API_STABILITY.md`)
+- [x] `MatchBuilder` — single setup entry point for every consumer
+- [x] `CommandIssuer` — player input → validated, player-stamped commands
+- [x] Match-ended event + typed results (`EventType.MatchEnded`, `MatchResults`)
+- [x] `EconomyActions.Grant` — sanctioned resource grants
+- [x] Per-tile presentation read (`WorldQueries.ReadTile` + presentation getters)
+- [x] `FixedPoint.ToGrid` — deterministic FixedPoint → tile conversion
+- [x] Deterministic Core PRNG (SplitMix64, golden vector) + fixed-timestep host helper
+- [x] Engine version + changelog (`EngineInfo.Version`, `VERSION`, `CHANGELOG.md`, SemVer `v1.0.0` policy)
+- [ ] Tag `v1.0.0` and pin the Unity submodule to it
+- [ ] Unity adoption of the new APIs (Phase 3)
 
 ---
 
@@ -546,7 +583,7 @@ Goal: online multiplayer with lockstep synchronization.
 
 ## Command Sync
 
-- [ ] Command serializer
+- [x] Command serializer (CommandSerializer — 6-tag envelope, round-trip tested)
 - [ ] Command log per tick
 - [ ] Server-side validation
 
